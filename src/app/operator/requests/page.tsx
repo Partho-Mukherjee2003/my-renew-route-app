@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  Eye,
   ImagePlus,
   Loader2,
   MapPin,
@@ -464,6 +466,13 @@ const OperatorRequestsPage = () => {
                 )}
 
                 <div className="mt-5 flex flex-wrap gap-3">
+                  <Link
+                    href={`/operator/requests/${request._id}`}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#7A3E26] px-5 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:hover:bg-[#201511]"
+                  >
+                    <Eye size={16} aria-hidden="true" />
+                    View Details
+                  </Link>
                   {["APPROVED", "SCHEDULED"].includes(request.status) && (
                     <button
                       type="button"
