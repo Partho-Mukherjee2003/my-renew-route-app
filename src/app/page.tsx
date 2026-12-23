@@ -1,5 +1,6 @@
 import WasteCategories from "@/Components/WasteCategories";
 import Hero from "../Components/Hero";
+import WhyChooseUs from "@/Components/WhyChooseUs";
 
 export default async function Home() {
   await new Promise((r) => setTimeout(r, 1000));
@@ -8,6 +9,7 @@ export default async function Home() {
     <div>
       <Hero />
       <WasteCategories/>
+      <WhyChooseUs/>
     </div>
   );
 }
