@@ -146,7 +146,7 @@ const WasteCategoriesPage = () => {
                       View Details
                     </button>
                     <Link
-                      href="/register"
+                      href="/dashboard/request-pickup"
                       className="group/btn inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0C45B0] px-4 py-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#09388F]"
                     >
                       Request Pickup
@@ -230,7 +230,7 @@ const WasteCategoriesPage = () => {
               </p>
 
               <Link
-                href="/register"
+                href="/dashboard/request-pickup"
                 className="group  mt-6 flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A3E26] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0]"
               >
                 Request Pickup for {selected.name}
@@ -249,3 +249,4 @@ const WasteCategoriesPage = () => {
 };
 
 export default WasteCategoriesPage;
+

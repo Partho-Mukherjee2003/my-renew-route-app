@@ -60,7 +60,7 @@ const Hero = () => {
 
             <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
               <Link
-                href="/register"
+                href="/dashboard/request-pickup"
                 className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[#0C45B0] px-6 py-3.5 text-[15px] font-semibold text-white transition duration-200 hover:bg-[#09388F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C45B0] active:scale-95"
               >
                 Request waste pickup
@@ -105,3 +105,4 @@ const Hero = () => {
 };
 
 export default Hero;
+

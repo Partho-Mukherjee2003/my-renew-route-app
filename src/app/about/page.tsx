@@ -277,7 +277,7 @@ const AboutPage = () => {
             </p>
           </div>
           <Link
-            href="/register"
+            href="/dashboard/request-pickup"
             className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0C45B0] px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#09388F] active:scale-95"
           >
             Request waste pickup
@@ -294,3 +294,4 @@ const AboutPage = () => {
 };
 
 export default AboutPage;
+

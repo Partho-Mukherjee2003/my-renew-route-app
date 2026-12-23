@@ -23,6 +23,8 @@ type RequestItem = {
   actualKg: number | null;
   recyclableKg: number | null;
   nonRecyclableKg: number | null;
+  description: string;
+  image: string;
   recyclingStatus: string;
 };
 
@@ -43,6 +45,7 @@ type PickupRequest = {
   scheduledDate: string | null;
   scheduledTimeSlot: string;
   collectedAt: string | null;
+  collectionProofImage: string;
   operatorNotes: string;
   rejectionReason: string;
   recyclingCenterName: string;
@@ -136,7 +139,7 @@ const RequestDetailsPage = ({
   );
 
   return (
-    <div className="animate-[fadeUp_0.6s_ease_both]">
+    <div>
       <Link
         href="/dashboard/requests"
         className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#0C45B0] transition-colors duration-200 hover:text-[#7A3E26] dark:text-[#8FB3FF] dark:hover:text-[#F0D9BE]"
@@ -172,7 +175,6 @@ const RequestDetailsPage = ({
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">
-          {/* Items */}
           <section className="rounded-3xl border border-[#E7D8C8] bg-white p-6 sm:p-8 dark:border-[#4A3328] dark:bg-[#2B1B14]">
             <h2 className="text-xl font-bold text-[#2B211C] dark:text-[#F7EFE6]">
               Waste Items
@@ -181,48 +183,66 @@ const RequestDetailsPage = ({
               {request.items.map((item) => (
                 <div
                   key={item._id}
-                  className="flex gap-4 rounded-2xl bg-[#F7EFE6] p-4 dark:bg-[#201511]"
+                  className="rounded-2xl bg-[#F7EFE6] p-4 dark:bg-[#201511]"
                 >
-                  {item.categoryImage && (
-                    <span className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl">
+                  <div className="flex gap-4">
+                    {item.categoryImage && (
+                      <span className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl">
+                        <Image
+                          src={item.categoryImage}
+                          alt={item.categoryName}
+                          fill
+                          sizes="80px"
+                          className="object-cover"
+                        />
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-bold text-[#2B211C] dark:text-[#F7EFE6]">
+                          {item.categoryName}
+                        </p>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            item.recyclingStatus === "PROCESSED"
+                              ? "bg-[#DCFCE7] text-[#166534]"
+                              : "bg-[#FEF3C7] text-[#92400E]"
+                          }`}
+                        >
+                          Recycling: {item.recyclingStatus}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
+                        Estimated {item.estimatedKg} kg
+                        {item.actualKg !== null &&
+                          ` · Actual ${item.actualKg} kg`}
+                        {item.recyclableKg !== null &&
+                          ` · Recyclable ${item.recyclableKg} kg`}
+                        {item.nonRecyclableKg !== null &&
+                          ` · Non-recyclable ${item.nonRecyclableKg} kg`}
+                        {" · "}৳{item.pricePerKg}/kg
+                      </p>
+                      {item.description && (
+                        <p className="mt-1 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                    <p className="shrink-0 font-bold text-[#2B211C] dark:text-[#F7EFE6]">
+                      ৳{(item.actualKg ?? item.estimatedKg) * item.pricePerKg}
+                    </p>
+                  </div>
+                  {item.image && (
+                    <span className="relative mt-4 block h-52 w-full overflow-hidden rounded-2xl">
                       <Image
-                        src={item.categoryImage}
-                        alt={item.categoryName}
+                        src={item.image}
+                        alt={`Your ${item.categoryName}`}
                         fill
-                        sizes="80px"
+                        sizes="(max-width: 640px) 100vw, 700px"
                         className="object-cover"
                       />
                     </span>
                   )}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-[#2B211C] dark:text-[#F7EFE6]">
-                        {item.categoryName}
-                      </p>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          item.recyclingStatus === "PROCESSED"
-                            ? "bg-[#DCFCE7] text-[#166534]"
-                            : "bg-[#FEF3C7] text-[#92400E]"
-                        }`}
-                      >
-                        Recycling: {item.recyclingStatus}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
-                      Estimated {item.estimatedKg} kg
-                      {item.actualKg !== null &&
-                        ` · Actual ${item.actualKg} kg`}
-                      {item.recyclableKg !== null &&
-                        ` · Recyclable ${item.recyclableKg} kg`}
-                      {item.nonRecyclableKg !== null &&
-                        ` · Non-recyclable ${item.nonRecyclableKg} kg`}
-                      {" · "}৳{item.pricePerKg}/kg
-                    </p>
-                  </div>
-                  <p className="shrink-0 font-bold text-[#2B211C] dark:text-[#F7EFE6]">
-                    ৳{(item.actualKg ?? item.estimatedKg) * item.pricePerKg}
-                  </p>
                 </div>
               ))}
             </div>
@@ -252,7 +272,6 @@ const RequestDetailsPage = ({
             )}
           </section>
 
-          {/* Pickup info */}
           <section className="rounded-3xl border border-[#E7D8C8] bg-white p-6 sm:p-8 dark:border-[#4A3328] dark:bg-[#2B1B14]">
             <h2 className="text-xl font-bold text-[#2B211C] dark:text-[#F7EFE6]">
               Pickup Information
@@ -279,6 +298,10 @@ const RequestDetailsPage = ({
                   ` · Scheduled: ${new Date(
                     request.scheduledDate,
                   ).toLocaleDateString()}, ${request.scheduledTimeSlot}`}
+                {request.collectedAt &&
+                  ` · Collected: ${new Date(
+                    request.collectedAt,
+                  ).toLocaleDateString()}`}
               </p>
               <p className="flex items-start gap-2.5">
                 <UserRound
@@ -298,10 +321,25 @@ const RequestDetailsPage = ({
                   Operator notes: {request.operatorNotes}
                 </p>
               )}
+              {request.collectionProofImage && (
+                <div>
+                  <p className="mb-2 font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                    Collection proof
+                  </p>
+                  <span className="relative block h-56 w-full overflow-hidden rounded-2xl">
+                    <Image
+                      src={request.collectionProofImage}
+                      alt="Collection proof"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 700px"
+                      className="object-cover"
+                    />
+                  </span>
+                </div>
+              )}
             </div>
           </section>
 
-          {/* Recycling summary */}
           {(totalActualKg > 0 || request.recyclingCenterName) && (
             <section className="rounded-3xl border border-[#E7D8C8] bg-white p-6 sm:p-8 dark:border-[#4A3328] dark:bg-[#2B1B14]">
               <h2 className="flex items-center gap-2.5 text-xl font-bold text-[#2B211C] dark:text-[#F7EFE6]">
@@ -352,7 +390,6 @@ const RequestDetailsPage = ({
           )}
         </div>
 
-        {/* Timeline */}
         <aside className="h-fit rounded-3xl border border-[#E7D8C8] bg-white p-6 sm:p-8 xl:sticky xl:top-8 dark:border-[#4A3328] dark:bg-[#2B1B14]">
           <h2 className="flex items-center gap-2.5 text-xl font-bold text-[#2B211C] dark:text-[#F7EFE6]">
             <Truck

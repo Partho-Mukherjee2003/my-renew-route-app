@@ -58,7 +58,7 @@ const WhyChooseUs = () => {
             </p>
 
             <Link
-              href="/register"
+              href="/dashboard/request-pickup"
               className="group mt-8 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0C45B0] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#09388F]"
             >
               Request Waste Pickup
@@ -138,3 +138,4 @@ const WhyChooseUs = () => {
 };
 
 export default WhyChooseUs;
+
