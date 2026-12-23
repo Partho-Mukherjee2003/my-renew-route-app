@@ -7,9 +7,9 @@ import { ArrowRight, Menu, Moon, Sun, X } from "lucide-react";
 
 const navLinks = [
   { name: "Home", href: "/" },
-  { name: "About Us", href: "/about" },
   { name: "Services", href: "/services" },
   { name: "Categories", href: "/waste-categories" },
+  { name: "About Us", href: "/about" },
 ];
 
 const Logo = () => {
