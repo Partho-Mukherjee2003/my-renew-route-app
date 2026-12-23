@@ -17,7 +17,7 @@ const ConditionalLayout = ({ children }: { children: ReactNode }) => {
   if (isDashboard) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 sm:top-5 sm:right-6">
+        <div className="fixed top-3 right-16 z-50 lg:top-5 lg:right-6">
           <NotificationBell />
         </div>
         {children}

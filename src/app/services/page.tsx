@@ -125,7 +125,7 @@ const ServicesPage = () => {
                   </ul>
 
                   <Link
-                    href="/register"
+                    href="/dashboard/request-pickup"
                     className="group/btn mt-6 inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A3E26] px-5 py-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0] mt-auto"
                   >
                     Request Pickup
