@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import {
   CalendarClock,
+  ImagePlus,
   Loader2,
   MapPin,
   Phone,
@@ -76,6 +78,7 @@ const OperatorRequestsPage = () => {
     {},
   );
   const [proofImage, setProofImage] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [notes, setNotes] = useState("");
 
   const [actionLoading, setActionLoading] = useState(false);
@@ -176,6 +179,40 @@ const OperatorRequestsPage = () => {
     setNotes("");
     setActionError("");
     setSuccess("");
+  };
+
+  const handleProofImage = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setActionError("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setActionError("Image must be smaller than 5 MB");
+      return;
+    }
+
+    setUploadingImage(true);
+    setActionError("");
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(
+        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+        { method: "POST", body: formData },
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error?.message || "Image upload failed");
+      }
+      setProofImage(data.data.display_url || data.data.url);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Image upload failed",
+      );
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleCollect = async () => {
@@ -569,20 +606,64 @@ const OperatorRequestsPage = () => {
                 ))}
 
                 <div>
-                  <label
-                    htmlFor="proof-image"
-                    className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
-                  >
-                    Collection proof image URL (optional)
-                  </label>
-                  <input
-                    id="proof-image"
-                    type="url"
-                    value={proofImage}
-                    onChange={(e) => setProofImage(e.target.value)}
-                    placeholder="https://i.ibb.co.com/..."
-                    className={inputClass}
-                  />
+                  <span className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                    Collection proof image (optional)
+                  </span>
+                  {proofImage ? (
+                    <div className="relative overflow-hidden rounded-2xl">
+                      <span className="relative block h-44 w-full">
+                        <Image
+                          src={proofImage}
+                          alt="Collection proof"
+                          fill
+                          sizes="(max-width: 640px) 100vw, 448px"
+                          className="object-cover"
+                        />
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setProofImage("")}
+                        aria-label="Remove image"
+                        className="absolute top-3 right-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2B211C]/70 text-white transition-colors duration-200 hover:bg-[#991B1B]"
+                      >
+                        <X size={17} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label
+                      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#DFBFA0] bg-[#F7EFE6] px-6 py-8 text-center transition-colors duration-200 hover:border-[#7A3E26] dark:border-[#4A3328] dark:bg-[#201511] dark:hover:border-[#DFBFA0] ${
+                        uploadingImage ? "pointer-events-none opacity-60" : ""
+                      }`}
+                    >
+                      {uploadingImage ? (
+                        <Loader2
+                          size={28}
+                          className="animate-spin text-[#7A3E26] dark:text-[#DFBFA0]"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ImagePlus
+                          size={28}
+                          className="text-[#7A3E26] dark:text-[#DFBFA0]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                        {uploadingImage
+                          ? "Uploading to ImgBB..."
+                          : "Click to upload proof image"}
+                      </span>
+                      <span className="text-xs text-[#6B5D54] dark:text-[#CBB8A6]">
+                        JPG or PNG, up to 5 MB
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleProofImage(e.target.files?.[0])}
+                      />
+                    </label>
+                  )}
                 </div>
                 <div>
                   <label
@@ -614,7 +695,7 @@ const OperatorRequestsPage = () => {
               <button
                 type="button"
                 onClick={handleCollect}
-                disabled={actionLoading}
+                disabled={actionLoading || uploadingImage}
                 className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A3E26] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {actionLoading && (
