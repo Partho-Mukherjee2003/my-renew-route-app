@@ -52,9 +52,33 @@ const AdminCategoriesPage = () => {
     }
   }, []);
 
-  useEffect(() => {
-    loadCategories();
-  }, [loadCategories]);
+useEffect(() => {
+  let ignore = false;
+
+  apiFetch("/api/admin/categories")
+    .then(async (res) => {
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to load");
+      return data;
+    })
+    .then((data) => {
+      if (!ignore) setCategories(data);
+    })
+    .catch((err) => {
+      if (!ignore) {
+        setError(
+          err instanceof Error ? err.message : "Failed to load categories",
+        );
+      }
+    })
+    .finally(() => {
+      if (!ignore) setLoading(false);
+    });
+
+  return () => {
+    ignore = true;
+  };
+}, []);
 
   const openAddForm = () => {
     setEditing(null);
