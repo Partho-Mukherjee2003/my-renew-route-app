@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  CircleUserRound,
   ClipboardList,
   Factory,
   House,
@@ -55,6 +56,12 @@ const links = [
     note: "Pickup queue",
     href: "/admin/requests",
     icon: ClipboardList,
+  },
+  {
+    name: "Profile",
+    note: "Your account",
+    href: "/admin/profile",
+    icon: CircleUserRound,
   },
 ];
 

@@ -111,6 +111,12 @@ const getDashboardHref = (role?: string | null) => {
   return "/dashboard";
 };
 
+const getProfileHref = (role?: string | null) => {
+  if (role === "admin") return "/admin/profile";
+  if (role === "operator") return "/operator/profile";
+  return "/dashboard/profile";
+};
+
 const getInitials = (name?: string | null) => {
   if (!name) return "U";
   return name
@@ -235,6 +241,8 @@ const Navbar = () => {
   };
 
   const dashboardHref = getDashboardHref(user?.role);
+  const profileHref = getProfileHref(user?.role);
+  const updateProfileHref = `${profileHref}/update`;
 
   const avatar = (sizeClass: string) =>
     user?.image ? (
@@ -317,7 +325,6 @@ const Navbar = () => {
             />
           </button>
 
-          {/* Desktop auth area */}
           <div className="hidden items-center gap-3 sm:flex">
             {isPending ? (
               <span
@@ -377,7 +384,7 @@ const Navbar = () => {
 
                       <div className="p-2">
                         <Link
-                          href="/dashboard/profile"
+                          href={profileHref}
                           onClick={() => setProfileOpen(false)}
                           role="menuitem"
                           className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] hover:text-[#7A3E26] dark:text-[#F7EFE6] dark:hover:bg-[#201511] dark:hover:text-[#F0D9BE]"
@@ -386,7 +393,7 @@ const Navbar = () => {
                           Profile
                         </Link>
                         <Link
-                          href="/dashboard/profile/update"
+                          href={updateProfileHref}
                           onClick={() => setProfileOpen(false)}
                           role="menuitem"
                           className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] hover:text-[#7A3E26] dark:text-[#F7EFE6] dark:hover:bg-[#201511] dark:hover:text-[#F0D9BE]"
@@ -483,7 +490,7 @@ const Navbar = () => {
                 </Link>
                 <div className="grid grid-cols-2 gap-3">
                   <Link
-                    href="/dashboard/profile"
+                    href={profileHref}
                     onClick={() => setMenuOpen(false)}
                     className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#7A3E26] px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#7A3E26] hover:text-white dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:hover:bg-[#DFBFA0] dark:hover:text-[#2B211C]"
                   >
@@ -491,7 +498,7 @@ const Navbar = () => {
                     Profile
                   </Link>
                   <Link
-                    href="/dashboard/profile/update"
+                    href={updateProfileHref}
                     onClick={() => setMenuOpen(false)}
                     className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#7A3E26] px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#7A3E26] hover:text-white dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:hover:bg-[#DFBFA0] dark:hover:text-[#2B211C]"
                   >

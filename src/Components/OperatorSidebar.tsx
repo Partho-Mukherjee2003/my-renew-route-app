@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  CircleUserRound,
   ClipboardList,
   House,
   LayoutDashboard,
@@ -24,6 +25,7 @@ const links = [
     icon: ClipboardList,
   },
   { name: "Recycling", href: "/operator/recycling", icon: RefreshCcw },
+  { name: "Profile", href: "/operator/profile", icon: CircleUserRound },
 ];
 
 const OperatorSidebar = () => {
