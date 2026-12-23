@@ -104,7 +104,7 @@ const OperatorLayout = ({ children }: { children: ReactNode }) => {
       <OperatorSidebar />
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
         {/* each page eases in when you switch */}
-        <div key={pathname} className="op-enter mx-auto w-full max-w-7xl">
+        <div key={pathname} className="op-enter w-full">
           {children}
         </div>
       </main>
@@ -113,3 +113,4 @@ const OperatorLayout = ({ children }: { children: ReactNode }) => {
 };
 
 export default OperatorLayout;
+

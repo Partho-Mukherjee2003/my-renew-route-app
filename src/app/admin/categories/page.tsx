@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   ChevronLeft,
   ChevronRight,
+  Eye,
   ImagePlus,
   Loader2,
   Pencil,
@@ -53,6 +54,7 @@ const AdminCategoriesPage = () => {
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [viewing, setViewing] = useState<Category | null>(null);
 
   const loadCategories = useCallback(async () => {
     try {
@@ -388,6 +390,14 @@ const AdminCategoriesPage = () => {
                 <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
+                    onClick={() => setViewing(category)}
+                    aria-label={`View ${category.name}`}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#DBEAFE] text-[#0C45B0] transition-colors duration-200 hover:bg-[#BFDBFE]"
+                  >
+                    <Eye size={17} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => handleToggleActive(category)}
                     className="cursor-pointer rounded-lg border border-[#E7D8C8] px-3.5 py-2.5 text-sm font-semibold text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:text-[#F7EFE6] dark:hover:bg-[#201511]"
                   >
@@ -456,6 +466,65 @@ const AdminCategoriesPage = () => {
             </div>
           )}
         </>
+      )}
+
+      {viewing && (
+        <div
+          className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
+          onClick={() => setViewing(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="flex min-h-full items-center justify-center p-4">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg animate-[fadeUp_0.35s_ease_both] overflow-hidden rounded-3xl bg-white dark:bg-[#2B1B14]"
+            >
+              <div className="relative h-56 w-full">
+                <Image
+                  src={viewing.image}
+                  alt={viewing.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 512px"
+                  className="object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setViewing(null)}
+                  aria-label="Close"
+                  className="absolute top-3 right-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2B211C]/70 text-white transition-colors duration-200 hover:bg-[#991B1B]"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="p-7">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-xl font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                    {viewing.name}
+                  </h2>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      viewing.isActive
+                        ? "bg-[#DCFCE7] text-[#166534]"
+                        : "bg-[#FEE2E2] text-[#991B1B]"
+                    }`}
+                  >
+                    {viewing.isActive ? "Active" : "Inactive"}
+                  </span>
+                  <span className="font-bold text-[#0C45B0] dark:text-[#8FB3FF]">
+                    ৳{viewing.pricePerKg}/kg
+                  </span>
+                </div>
+                <p className="mt-3 text-[15px] leading-7 text-[#6B5D54] dark:text-[#CBB8A6]">
+                  {viewing.description}
+                </p>
+                <p className="mt-3 text-sm font-semibold text-[#7A3E26] dark:text-[#DFBFA0]">
+                  Accepted: {viewing.acceptedExamples.join(" · ")}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {formOpen && (
