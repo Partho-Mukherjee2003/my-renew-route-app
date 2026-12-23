@@ -1,9 +1,7 @@
-import Image from "next/image";
-import Link from "next/link";
-export default function Home() {
-  return (
-    <div>
+export default async function Home() {
+  await new Promise((r) => setTimeout(r, 4000));
 
-    </div>
+  return (
+    <div></div>
   );
 }
