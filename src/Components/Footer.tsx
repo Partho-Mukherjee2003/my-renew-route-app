@@ -356,13 +356,13 @@ const Footer = () => {
 
           <div className="flex items-center gap-6">
             <Link
-              href="/privacy-policy"
+              href="/privacy"
               className="cursor-pointer transition-colors duration-200 hover:text-white"
             >
               Privacy Policy
             </Link>
             <Link
-              href="/terms-and-conditions"
+              href="/terms"
               className="cursor-pointer transition-colors duration-200 hover:text-white"
             >
               Terms and Conditions
