@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import NotificationBell from "./NotificationBell";
+import AiChatbot from "./AiChatbot";
 
 const ConditionalLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
@@ -29,6 +30,7 @@ const ConditionalLayout = ({ children }: { children: ReactNode }) => {
       <Navbar />
       <main>{children}</main>
       <Footer />
+      <AiChatbot />
     </>
   );
 };
