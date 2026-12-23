@@ -5,20 +5,30 @@ import HowItWorks from "@/Components/HowItWorks";
 import RecyclingAwareness from "@/Components/RecyclingAwareness";
 import Faq from "@/Components/Faq";
 import Reviews from "@/Components/Reviews";
+import FadeIn from "@/Components/FadeIn";
 
-export default async function Home() {
-  await new Promise((r) => setTimeout(r, 1000));
-
+export default function Home() {
   return (
     <div>
       <Hero />
-      <WasteCategories/>
-      <WhyChooseUs/>
-      <HowItWorks/>
-      <RecyclingAwareness/>
-      <Faq/>
-      <Reviews/>
-
+      <FadeIn>
+        <WasteCategories />
+      </FadeIn>
+      <FadeIn>
+        <WhyChooseUs />
+      </FadeIn>
+      <FadeIn>
+        <HowItWorks />
+      </FadeIn>
+      <FadeIn>
+        <RecyclingAwareness />
+      </FadeIn>
+      <FadeIn>
+        <Faq />
+      </FadeIn>
+      <FadeIn>
+        <Reviews />
+      </FadeIn>
     </div>
   );
 }
