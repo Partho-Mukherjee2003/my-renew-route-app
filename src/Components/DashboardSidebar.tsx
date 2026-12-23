@@ -17,6 +17,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { authClient } from "@/lib/auth-client";
 
 const links = [
@@ -61,6 +62,7 @@ const DashboardSidebar = () => {
     await authClient.signOut();
     setLoggingOut(false);
     setMenuOpen(false);
+    toast.success("Logged out successfully.");
     router.push("/");
     router.refresh();
   };
@@ -81,7 +83,6 @@ const DashboardSidebar = () => {
         Renew<span className="text-[#DFBFA0]">Route</span>
       </Link>
 
-      {/* Name tag */}
       {user && (
         <div className="relative mx-4 mt-7 -rotate-1 rounded-lg bg-[#F7EFE6] px-4 pb-3.5 pt-4 transition-transform duration-300 hover:rotate-0 motion-reduce:transition-none dark:bg-[#2B1B14]">
           <span
@@ -114,7 +115,6 @@ const DashboardSidebar = () => {
         </div>
       )}
 
-      {/* Menu drawn as a route: the truck drives to the current page */}
       <nav aria-label="Dashboard" className="relative mt-7 px-3">
         <span
           aria-hidden="true"
@@ -149,7 +149,6 @@ const DashboardSidebar = () => {
                       : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  {/* stop on the route */}
                   <span
                     aria-hidden="true"
                     className="flex w-8 shrink-0 justify-center"
@@ -215,12 +214,10 @@ const DashboardSidebar = () => {
     <>
       <style>{animations}</style>
 
-      {/* Desktop sidebar */}
       <aside className="ds-open sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#201511]">
         {sidebarContent}
       </aside>
 
-      {/* Mobile top bar */}
       <div className="sticky top-0 z-40 bg-[#7A3E26] lg:hidden dark:bg-[#201511]">
         <div className="flex items-center justify-between px-4 py-3">
           <Link
@@ -240,7 +237,6 @@ const DashboardSidebar = () => {
         </div>
       </div>
 
-      {/* Mobile drawer */}
       <div
         className={`fixed inset-0 z-50 lg:hidden ${
           menuOpen ? "" : "pointer-events-none"

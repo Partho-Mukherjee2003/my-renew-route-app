@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, X } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 
@@ -52,10 +53,12 @@ const ProfileUpdate = ({ backHref }: { backHref: string }) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setError("Please select an image file");
+      toast.error("Please select an image file.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       setError("Image must be smaller than 5 MB");
+      toast.error("Image must be smaller than 5 MB.");
       return;
     }
     setUploading(true);
@@ -71,8 +74,12 @@ const ProfileUpdate = ({ backHref }: { backHref: string }) => {
       if (!res.ok || !data.success)
         throw new Error(data.error?.message || "Image upload failed");
       setImage(data.data.display_url || data.data.url);
+      toast.success("Profile picture uploaded.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Image upload failed");
+      const message =
+        err instanceof Error ? err.message : "Image upload failed";
+      setError(message);
+      toast.error(message);
     } finally {
       setUploading(false);
     }
@@ -92,9 +99,13 @@ const ProfileUpdate = ({ backHref }: { backHref: string }) => {
       if (!res.ok) throw new Error(data.message || "Failed to update");
       await authClient.getSession();
       setSuccess("Profile updated successfully.");
+      toast.success("Profile updated successfully.");
       setTimeout(() => router.push(backHref), 1000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update profile");
+      const message =
+        err instanceof Error ? err.message : "Failed to update profile";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

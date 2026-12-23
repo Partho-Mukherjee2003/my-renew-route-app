@@ -18,6 +18,7 @@ import {
   UserCog,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { authClient } from "@/lib/auth-client";
 
 const links = [
@@ -91,6 +92,7 @@ const AdminSidebar = () => {
     await authClient.signOut();
     setLoggingOut(false);
     setMenuOpen(false);
+    toast.success("Logged out successfully.");
     router.push("/");
     router.refresh();
   };

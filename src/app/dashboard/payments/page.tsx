@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -11,6 +11,7 @@ import {
   ReceiptText,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiFetch } from "@/lib/api";
 
 type PickupRequest = {
@@ -50,6 +51,16 @@ const PaymentsContent = () => {
   const [error, setError] = useState("");
   const [payingId, setPayingId] = useState("");
   const [details, setDetails] = useState<Payment | null>(null);
+  const toastShown = useRef(false);
+
+  useEffect(() => {
+    if (toastShown.current || !result) return;
+    toastShown.current = true;
+    if (result === "success") toast.success("Payment successful. Thank you!");
+    if (result === "failed") toast.error("Payment failed. You can try again.");
+    if (result === "cancelled")
+      toast.warning("Payment cancelled. You can pay whenever you are ready.");
+  }, [result]);
 
   const loadData = useCallback(async () => {
     try {
@@ -116,9 +127,13 @@ const PaymentsContent = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Payment failed to start");
+      toast.info("Opening secure payment page...");
       window.location.href = data.gatewayUrl;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Payment failed to start");
+      const message =
+        err instanceof Error ? err.message : "Payment failed to start";
+      setError(message);
+      toast.error(message);
       setPayingId("");
       await loadData();
     }

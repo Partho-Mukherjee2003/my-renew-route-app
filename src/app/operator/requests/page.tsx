@@ -17,6 +17,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiFetch } from "@/lib/api";
 
 type RequestItem = {
@@ -189,12 +190,14 @@ const OperatorRequestsPage = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to schedule");
       setSuccess(`Pickup ${scheduling.requestNumber} scheduled.`);
+      toast.success("Pickup scheduled successfully.");
       setScheduling(null);
       await loadRequests();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to schedule pickup",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to schedule pickup";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }
@@ -217,10 +220,12 @@ const OperatorRequestsPage = () => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setActionError("Please select an image file");
+      toast.error("Please select an image file.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       setActionError("Image must be smaller than 5 MB");
+      toast.error("Image must be smaller than 5 MB.");
       return;
     }
 
@@ -238,10 +243,12 @@ const OperatorRequestsPage = () => {
         throw new Error(data.error?.message || "Image upload failed");
       }
       setProofImage(data.data.display_url || data.data.url);
+      toast.success("Collection proof uploaded.");
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Image upload failed",
-      );
+      const message =
+        err instanceof Error ? err.message : "Image upload failed";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setUploadingImage(false);
     }
@@ -271,12 +278,14 @@ const OperatorRequestsPage = () => {
       setSuccess(
         `Request ${collecting.requestNumber} collected. Final amount ৳${data.finalFee}.`,
       );
+      toast.success(`Collection recorded. Final amount ৳${data.finalFee}.`);
       setCollecting(null);
       await loadRequests();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to record collection",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to record collection";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }

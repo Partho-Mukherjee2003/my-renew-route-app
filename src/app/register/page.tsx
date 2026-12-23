@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Eye, EyeOff, Loader2, MapPin } from "lucide-react";
+import { toast } from "react-toastify";
 import { authClient } from "@/lib/auth-client";
 
 const slides = [
@@ -13,7 +14,6 @@ const slides = [
     alt: "Waste collection worker at a customer's doorstep",
     caption: "Pickup from your door",
   },
-  
   {
     src: "https://i.ibb.co.com/MyHvy3qG/images.jpg",
     alt: "Person sorting recycling at home",
@@ -63,7 +63,6 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -75,7 +74,6 @@ const RegisterPage = () => {
   const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     const form = e.currentTarget;
     const formData = new FormData(form);
@@ -85,7 +83,9 @@ const RegisterPage = () => {
     const password = formData.get("password") as string;
 
     if (password.length < 8) {
-      setError("Password must be at least 8 characters long.");
+      const message = "Password must be at least 8 characters long.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -99,11 +99,13 @@ const RegisterPage = () => {
     setLoading(false);
 
     if (error) {
-      setError(error.message || "Registration failed. Please try again.");
+      const message = error.message || "Registration failed. Please try again.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
-    setSuccess("Account created successfully. Welcome to RenewRoute!");
+    toast.success("Account created successfully. Welcome to RenewRoute!");
     form.reset();
     router.push("/");
     router.refresh();
@@ -118,7 +120,10 @@ const RegisterPage = () => {
     });
     if (error) {
       setGoogleLoading(false);
-      setError(error.message || "Google sign in failed. Please try again.");
+      const message =
+        error.message || "Google sign in failed. Please try again.";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -128,7 +133,6 @@ const RegisterPage = () => {
         <div
           className={`grid overflow-hidden rounded-3xl border border-[#E7D8C8] bg-white shadow-[0_24px_60px_-30px_rgba(122,62,38,0.35)] lg:grid-cols-2 dark:border-[#4A3328] dark:bg-[#2B1B14] ${fadeUp}`}
         >
-          {/* Left panel with changing pictures */}
           <div className="relative hidden overflow-hidden lg:block">
             {slides.map((slide, i) => (
               <Image
@@ -212,7 +216,6 @@ const RegisterPage = () => {
             </div>
           </div>
 
-          {/* Form */}
           <div className="p-7 sm:p-10">
             <div className={fadeUp} style={{ animationDelay: "100ms" }}>
               <p className="text-sm font-semibold tracking-wide text-[#0C45B0] uppercase dark:text-[#8FB3FF]">
@@ -232,14 +235,6 @@ const RegisterPage = () => {
                 className="mt-5 rounded-lg bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
               >
                 {error}
-              </p>
-            )}
-            {success && (
-              <p
-                role="status"
-                className="mt-5 rounded-lg bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#166534]"
-              >
-                {success}
               </p>
             )}
 
@@ -312,7 +307,6 @@ const RegisterPage = () => {
                 </div>
               </div>
 
-              {/* Register button with glowing light moving on the border */}
               <div
                 className={`relative overflow-hidden rounded-lg p-[2px] ${fadeUp}`}
                 style={{ animationDelay: "600ms" }}

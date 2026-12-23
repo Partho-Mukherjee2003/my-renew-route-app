@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ToastContainer } from "react-toastify";
 import "./globals.css";
 import ConditionalLayout from "../Components/ConditionalLayout";
 
@@ -30,6 +31,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <ConditionalLayout>{children}</ConditionalLayout>
         </Suspense>
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          theme="colored"
+        />
       </body>
     </html>
   );

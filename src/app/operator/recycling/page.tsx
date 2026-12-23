@@ -9,6 +9,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiFetch } from "@/lib/api";
 
 type RequestItem = {
@@ -162,10 +163,13 @@ const RecyclingPage = () => {
       setSuccess(
         `Request ${recycling.requestNumber} recycling complete. Status: COMPLETED.`,
       );
+      toast.success("Recycling recorded. Request completed!");
       setRecycling(null);
       await loadData();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Failed to save");
+      const message = err instanceof Error ? err.message : "Failed to save";
+      setFormError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

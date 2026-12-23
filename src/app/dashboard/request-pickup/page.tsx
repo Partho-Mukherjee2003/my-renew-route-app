@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheckBig, ImagePlus, Loader2, X } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiFetch } from "@/lib/api";
 
 type Category = {
@@ -102,10 +103,12 @@ const RequestPickupPage = () => {
   const uploadWasteImage = async (id: string, file: File) => {
     if (!file.type.startsWith("image/")) {
       setError("Please choose an image file.");
+      toast.error("Please choose an image file.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       setError("Image must be smaller than 5 MB.");
+      toast.error("Image must be smaller than 5 MB.");
       return;
     }
     setError("");
@@ -120,8 +123,10 @@ const RequestPickupPage = () => {
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error("Image upload failed");
       updateItem(id, "image", data.data.display_url || data.data.url);
+      toast.success("Waste photo uploaded.");
     } catch {
       setError("Image upload failed. Please try again.");
+      toast.error("Image upload failed. Please try again.");
     } finally {
       setUploadingId("");
     }
@@ -141,12 +146,15 @@ const RequestPickupPage = () => {
 
     if (selectedCategories.length === 0) {
       setError("Select at least one waste category.");
+      toast.error("Select at least one waste category.");
       return;
     }
     for (const category of selectedCategories) {
       const kg = Number(selected[category._id]?.estimatedKg);
       if (!kg || kg <= 0) {
-        setError(`Enter estimated kg for ${category.name}.`);
+        const message = `Enter estimated kg for ${category.name}.`;
+        setError(message);
+        toast.error(message);
         return;
       }
     }
@@ -171,12 +179,15 @@ const RequestPickupPage = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to submit request");
-      setSuccess(
-        `Request ${data.requestNumber} submitted successfully. We will notify you after approval.`,
-      );
+      const message = `Request ${data.requestNumber} submitted successfully. We will notify you after approval.`;
+      setSuccess(message);
+      toast.success("Pickup request submitted successfully!");
       setTimeout(() => router.push("/dashboard/requests"), 1800);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to submit request");
+      const message =
+        err instanceof Error ? err.message : "Failed to submit request";
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

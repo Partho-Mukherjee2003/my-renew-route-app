@@ -17,6 +17,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
@@ -245,6 +246,7 @@ const Navbar = () => {
     setLoggingOut(false);
     setProfileOpen(false);
     setMenuOpen(false);
+    toast.success("Logged out successfully.");
     router.push("/");
     router.refresh();
   };
@@ -513,7 +515,7 @@ const Navbar = () => {
                   </Link>
                   <Link
                     href={updateProfileHref}
-                    onClick={() => setProfileOpen(false)}
+                    onClick={() => setMenuOpen(false)}
                     className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#7A3E26] px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#7A3E26] hover:text-white dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:hover:bg-[#DFBFA0] dark:hover:text-[#2B211C]"
                   >
                     <PencilLine size={16} aria-hidden="true" />

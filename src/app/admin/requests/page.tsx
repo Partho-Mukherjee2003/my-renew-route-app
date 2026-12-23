@@ -15,6 +15,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiFetch } from "@/lib/api";
 
 type RequestItem = {
@@ -212,12 +213,14 @@ const AdminRequestsPage = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to approve");
       setSuccess(`Request ${approving.requestNumber} approved and assigned.`);
+      toast.success("Request approved and operator assigned.");
       setApproving(null);
       await loadRequests();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to approve request",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to approve request";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }
@@ -238,13 +241,15 @@ const AdminRequestsPage = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to reject");
       setSuccess(`Request ${rejecting.requestNumber} rejected.`);
+      toast.success("Request rejected.");
       setRejecting(null);
       setReason("");
       await loadRequests();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to reject request",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to reject request";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }
@@ -262,12 +267,14 @@ const AdminRequestsPage = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to cancel");
       setSuccess(`Request ${cancelling.requestNumber} cancelled.`);
+      toast.success("Request cancelled.");
       setCancelling(null);
       await loadRequests();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to cancel request",
-      );
+      const message =
+        err instanceof Error ? err.message : "Failed to cancel request";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }

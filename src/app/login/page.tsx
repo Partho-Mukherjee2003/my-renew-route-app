@@ -13,6 +13,7 @@ import {
   Recycle,
   Truck,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { authClient } from "@/lib/auth-client";
 
 const steps = [
@@ -62,12 +63,10 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     const formData = new FormData(e.currentTarget);
     const email = formData.get("email") as string;
@@ -83,13 +82,15 @@ const LoginPage = () => {
 
     if (error) {
       setLoading(false);
-      setError(error.message || "Login failed. Please try again.");
+      const message = error.message || "Login failed. Please try again.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
     const { data } = await authClient.getSession();
     setLoading(false);
-    setSuccess("Login successful. Taking you to your dashboard...");
+    toast.success("Login successful! Welcome back.");
     router.push(getDashboardHref(data?.user?.role));
     router.refresh();
   };
@@ -103,7 +104,10 @@ const LoginPage = () => {
     });
     if (error) {
       setGoogleLoading(false);
-      setError(error.message || "Google sign in failed. Please try again.");
+      const message =
+        error.message || "Google sign in failed. Please try again.";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -113,7 +117,6 @@ const LoginPage = () => {
         <div
           className={`grid overflow-hidden rounded-3xl border border-[#E7D8C8] bg-white shadow-[0_24px_60px_-30px_rgba(12,69,176,0.35)] lg:grid-cols-2 dark:border-[#4A3328] dark:bg-[#2B1B14] ${fadeUp}`}
         >
-          {/* Form — left side */}
           <div className="flex flex-col justify-center p-7 sm:p-12">
             <div className={fadeUp} style={{ animationDelay: "100ms" }}>
               <p className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-[#7A3E26] uppercase dark:text-[#F0D9BE]">
@@ -138,14 +141,6 @@ const LoginPage = () => {
                 className="mt-5 rounded-lg bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
               >
                 {error}
-              </p>
-            )}
-            {success && (
-              <p
-                role="status"
-                className="mt-5 rounded-lg bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#166534]"
-              >
-                {success}
               </p>
             )}
 
@@ -207,7 +202,6 @@ const LoginPage = () => {
                 </span>
               </div>
 
-              {/* Login button with glowing light moving on the border */}
               <div
                 className={`relative overflow-hidden rounded-lg p-[2px] ${fadeUp}`}
                 style={{ animationDelay: "500ms" }}
@@ -283,7 +277,6 @@ const LoginPage = () => {
             </p>
           </div>
 
-          {/* Picture — right side */}
           <div className="relative hidden overflow-hidden lg:block">
             <Image
               src="https://i.ibb.co.com/ccYCmztn/vitaly-gariev-SL4-NGT-XP1-I-unsplash.jpg"
