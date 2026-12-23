@@ -74,18 +74,32 @@ const Logo = () => {
   );
 };
 
-const LoginButton = ({ onClick }: { onClick?: () => void }) => (
+const LoginButton = ({
+  onClick,
+  className = "",
+}: {
+  onClick?: () => void;
+  className?: string;
+}) => (
   <Link
     href="/login"
     onClick={onClick}
-    className="relative isolate cursor-pointer overflow-hidden rounded-lg border border-[#7A3E26] px-4 py-2 text-center text-sm font-semibold text-[#7A3E26] transition duration-300 before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-[#7A3E26] before:transition-transform before:duration-300 hover:text-white hover:before:scale-y-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A3E26] active:scale-95 dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:before:bg-[#DFBFA0] dark:hover:text-[#2B211C]"
+    className={`relative isolate cursor-pointer overflow-hidden rounded-lg border border-[#7A3E26] px-4 py-2 text-center text-sm font-semibold text-[#7A3E26] transition duration-300 before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-[#7A3E26] before:transition-transform before:duration-300 hover:text-white hover:before:scale-y-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A3E26] active:scale-95 dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:before:bg-[#DFBFA0] dark:hover:text-[#2B211C] ${className}`}
   >
     Login
   </Link>
 );
 
-const RegisterButton = ({ onClick }: { onClick?: () => void }) => (
-  <span className="relative inline-flex overflow-hidden rounded-lg p-[2px]">
+const RegisterButton = ({
+  onClick,
+  className = "",
+}: {
+  onClick?: () => void;
+  className?: string;
+}) => (
+  <span
+    className={`relative inline-flex overflow-hidden rounded-lg p-[2px] ${className}`}
+  >
     <span
       aria-hidden="true"
       className="absolute top-1/2 left-1/2 aspect-square w-[260%] -translate-x-1/2 -translate-y-1/2 animate-[borderGlow_3s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_260deg,#DFBFA0_320deg,#0C45B0_360deg)]"
@@ -93,7 +107,7 @@ const RegisterButton = ({ onClick }: { onClick?: () => void }) => (
     <Link
       href="/register"
       onClick={onClick}
-      className="group relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[6px] bg-[#0C45B0] px-4 py-2 text-sm font-semibold text-white transition duration-200 hover:bg-[#09388F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C45B0] active:scale-95"
+      className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] bg-[#0C45B0] px-4 py-2 text-sm font-semibold text-white transition duration-200 hover:bg-[#09388F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C45B0] active:scale-95"
     >
       Register
       <ArrowRight
@@ -499,7 +513,7 @@ const Navbar = () => {
                   </Link>
                   <Link
                     href={updateProfileHref}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={() => setProfileOpen(false)}
                     className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#7A3E26] px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#7A3E26] hover:text-white dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:hover:bg-[#DFBFA0] dark:hover:text-[#2B211C]"
                   >
                     <PencilLine size={16} aria-hidden="true" />
@@ -525,9 +539,15 @@ const Navbar = () => {
                 </button>
               </div>
             ) : (
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <LoginButton onClick={() => setMenuOpen(false)} />
-                <RegisterButton onClick={() => setMenuOpen(false)} />
+              <div className="mt-3 grid w-full grid-cols-2 gap-3">
+                <LoginButton
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center justify-center"
+                />
+                <RegisterButton
+                  onClick={() => setMenuOpen(false)}
+                  className="w-full"
+                />
               </div>
             )}
           </div>

@@ -65,12 +65,6 @@ const links = [
   },
 ];
 
-const animations = `
-.ad-open .ad-item{animation:ad-in .4s ease-out both}
-@keyframes ad-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.ad-open .ad-item{animation:none}}
-`;
-
 const AdminSidebar = () => {
   const pathname = usePathname();
   const router = useRouter();
@@ -106,7 +100,7 @@ const AdminSidebar = () => {
 
   const activeIndex = links.findIndex((link) => isActive(link.href));
 
-  const sidebarContent = (
+  const sidebarContent = (mobile = false) => (
     <>
       <Link
         href="/"
@@ -122,7 +116,7 @@ const AdminSidebar = () => {
       </Link>
 
       <nav aria-label="Admin" className="relative mt-10">
-        {activeIndex >= 0 && (
+        {!mobile && activeIndex >= 0 && (
           <span
             aria-hidden="true"
             className="absolute top-0 right-0 left-4 h-[60px] rounded-l-full bg-[#F7EFE6] transition-transform duration-500 ease-[cubic-bezier(.6,0,.2,1)] motion-reduce:transition-none dark:bg-[#17100D]"
@@ -137,19 +131,19 @@ const AdminSidebar = () => {
           {links.map((link, i) => {
             const active = i === activeIndex;
             return (
-              <li
-                key={link.href}
-                className="ad-item h-[60px]"
-                style={{ animationDelay: `${i * 60}ms` }}
-              >
+              <li key={link.href} className="h-[60px]">
                 <Link
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={`group ml-4 flex h-full items-center gap-3 rounded-l-full pr-4 pl-3 transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#8FB3FF] ${
+                    mobile ? "mr-4 rounded-full" : ""
+                  } ${
                     active
-                      ? "text-[#7A3E26] dark:text-[#F7EFE6]"
-                      : "text-white/85 hover:text-white"
+                      ? mobile
+                        ? "bg-[#F7EFE6] text-[#7A3E26] dark:bg-[#17100D] dark:text-[#F7EFE6]"
+                        : "text-[#7A3E26] dark:text-[#F7EFE6]"
+                      : "text-white/85 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <span
@@ -232,10 +226,8 @@ const AdminSidebar = () => {
 
   return (
     <>
-      <style>{animations}</style>
-
-      <aside className="ad-open sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
-        {sidebarContent}
+      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
+        {sidebarContent()}
       </aside>
 
       <div className="sticky top-0 z-40 bg-[#7A3E26] lg:hidden dark:bg-[#7A3E26]">
@@ -273,18 +265,18 @@ const AdminSidebar = () => {
         />
         <aside
           className={`absolute top-0 left-0 flex h-full w-72 max-w-[85vw] flex-col overflow-x-hidden overflow-y-auto bg-[#7A3E26] shadow-2xl transition-transform duration-300 ease-out dark:bg-[#7A3E26] ${
-            menuOpen ? "ad-open translate-x-0" : "-translate-x-full"
+            menuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           <button
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label="Close admin menu"
-            className="absolute top-5 right-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-white/10 text-white transition-colors duration-200 hover:bg-white/20"
+            className="absolute top-5 right-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-white/10 text-white transition-colors duration-200 hover:bg-white/20"
           >
             <X size={19} />
           </button>
-          {sidebarContent}
+          {sidebarContent(true)}
         </aside>
       </div>
     </>
