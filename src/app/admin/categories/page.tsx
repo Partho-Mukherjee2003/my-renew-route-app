@@ -3,6 +3,8 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import {
+  ChevronLeft,
+  ChevronRight,
   ImagePlus,
   Loader2,
   Pencil,
@@ -32,11 +34,16 @@ const emptyForm = {
   isActive: true,
 };
 
+const PAGE_SIZE = 5;
+
 const AdminCategoriesPage = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [sort, setSort] = useState("name");
+  const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -213,8 +220,28 @@ const AdminCategoriesPage = () => {
     }
   };
 
-  const filtered = categories.filter((category) =>
-    category.name.toLowerCase().includes(search.toLowerCase()),
+  const filtered = categories
+    .filter((category) =>
+      category.name.toLowerCase().includes(search.toLowerCase()),
+    )
+    .filter((category) =>
+      statusFilter === ""
+        ? true
+        : statusFilter === "active"
+          ? category.isActive
+          : !category.isActive,
+    )
+    .sort((a, b) => {
+      if (sort === "price-high") return b.pricePerKg - a.pricePerKg;
+      if (sort === "price-low") return a.pricePerKg - b.pricePerKg;
+      return a.name.localeCompare(b.name);
+    });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paged = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
   );
 
   const inputClass =
@@ -245,19 +272,50 @@ const AdminCategoriesPage = () => {
         </button>
       </div>
 
-      <div className="relative mt-8 max-w-md">
-        <Search
-          size={18}
-          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#6B5D54] dark:text-[#CBB8A6]"
-          aria-hidden="true"
-        />
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search categories..."
-          className={`${inputClass} pl-11`}
-        />
+      <div className="mt-8 flex flex-col gap-3 lg:flex-row">
+        <div className="relative flex-1">
+          <Search
+            size={18}
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#6B5D54] dark:text-[#CBB8A6]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search categories..."
+            className={`${inputClass} pl-11`}
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+          className={`${inputClass} cursor-pointer lg:w-44`}
+          aria-label="Filter by status"
+        >
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value);
+            setPage(1);
+          }}
+          className={`${inputClass} cursor-pointer lg:w-52`}
+          aria-label="Sort categories"
+        >
+          <option value="name">Name A–Z</option>
+          <option value="price-high">Price: high to low</option>
+          <option value="price-low">Price: low to high</option>
+        </select>
       </div>
 
       {loading ? (
@@ -281,77 +339,123 @@ const AdminCategoriesPage = () => {
           No categories found.
         </p>
       ) : (
-        <div className="mt-6 space-y-4">
-          {filtered.map((category) => (
-            <article
-              key={category._id}
-              className="flex flex-col gap-4 rounded-3xl border border-[#E7D8C8] bg-white p-5 sm:flex-row sm:items-center dark:border-[#4A3328] dark:bg-[#2B1B14]"
-            >
-              <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-2xl sm:w-32">
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  sizes="128px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="text-lg font-bold text-[#2B211C] dark:text-[#F7EFE6]">
-                    {category.name}
-                  </h2>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      category.isActive
-                        ? "bg-[#DCFCE7] text-[#166534]"
-                        : "bg-[#FEE2E2] text-[#991B1B]"
+        <>
+          <p className="mt-6 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+            {Math.min(currentPage * PAGE_SIZE, filtered.length)} of{" "}
+            {filtered.length} categories
+          </p>
+          <div className="mt-4 space-y-4">
+            {paged.map((category) => (
+              <article
+                key={category._id}
+                className="flex flex-col gap-4 rounded-3xl border border-[#E7D8C8] bg-white p-5 sm:flex-row sm:items-center dark:border-[#4A3328] dark:bg-[#2B1B14]"
+              >
+                <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-2xl sm:w-32">
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    sizes="128px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-lg font-bold text-[#2B211C] dark:text-[#F7EFE6]">
+                      {category.name}
+                    </h2>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        category.isActive
+                          ? "bg-[#DCFCE7] text-[#166534]"
+                          : "bg-[#FEE2E2] text-[#991B1B]"
+                      }`}
+                    >
+                      {category.isActive ? "Active" : "Inactive"}
+                    </span>
+                    <span className="text-sm font-bold text-[#0C45B0] dark:text-[#8FB3FF]">
+                      ৳{category.pricePerKg}/kg
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
+                    {category.description}
+                  </p>
+                  <p className="mt-1 text-sm text-[#7A3E26] dark:text-[#DFBFA0]">
+                    {category.acceptedExamples.join(" · ")}
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(category)}
+                    className="cursor-pointer rounded-lg border border-[#E7D8C8] px-3.5 py-2.5 text-sm font-semibold text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:text-[#F7EFE6] dark:hover:bg-[#201511]"
+                  >
+                    {category.isActive ? "Deactivate" : "Activate"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(category)}
+                    aria-label={`Edit ${category.name}`}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#DFBFA0]/50 text-[#7A3E26] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]"
+                  >
+                    <Pencil size={17} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteError("");
+                      setDeleting(category);
+                    }}
+                    aria-label={`Delete ${category.name}`}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#FEE2E2] text-[#991B1B] transition-colors duration-200 hover:bg-[#FECACA]"
+                  >
+                    <Trash2 size={17} aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                aria-label="Previous page"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E7D8C8] bg-white text-[#7A3E26] transition-colors duration-200 hover:bg-[#F7EFE6] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+              >
+                <ChevronLeft size={19} aria-hidden="true" />
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    onClick={() => setPage(pageNumber)}
+                    className={`h-11 w-11 cursor-pointer rounded-lg text-sm font-bold transition-colors duration-200 ${
+                      pageNumber === currentPage
+                        ? "bg-[#0C45B0] text-white"
+                        : "border border-[#E7D8C8] bg-white text-[#7A3E26] hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
                     }`}
                   >
-                    {category.isActive ? "Active" : "Inactive"}
-                  </span>
-                  <span className="text-sm font-bold text-[#0C45B0] dark:text-[#8FB3FF]">
-                    ৳{category.pricePerKg}/kg
-                  </span>
-                </div>
-                <p className="mt-1 line-clamp-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
-                  {category.description}
-                </p>
-                <p className="mt-1 text-sm text-[#7A3E26] dark:text-[#DFBFA0]">
-                  {category.acceptedExamples.join(" · ")}
-                </p>
-              </div>
-              <div className="flex shrink-0 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(category)}
-                  className="cursor-pointer rounded-lg border border-[#E7D8C8] px-3.5 py-2.5 text-sm font-semibold text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:text-[#F7EFE6] dark:hover:bg-[#201511]"
-                >
-                  {category.isActive ? "Deactivate" : "Activate"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEditForm(category)}
-                  aria-label={`Edit ${category.name}`}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#DFBFA0]/50 text-[#7A3E26] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]"
-                >
-                  <Pencil size={17} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDeleteError("");
-                    setDeleting(category);
-                  }}
-                  aria-label={`Delete ${category.name}`}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#FEE2E2] text-[#991B1B] transition-colors duration-200 hover:bg-[#FECACA]"
-                >
-                  <Trash2 size={17} aria-hidden="true" />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                    {pageNumber}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                aria-label="Next page"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E7D8C8] bg-white text-[#7A3E26] transition-colors duration-200 hover:bg-[#F7EFE6] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+              >
+                <ChevronRight size={19} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {formOpen && (

@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   MapPin,
   Pencil,
   Plus,
   Recycle,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
@@ -20,12 +23,16 @@ type Center = {
   isActive: boolean;
 };
 
+const PAGE_SIZE = 6;
+
 const RecyclingCentersPage = () => {
   const [centers, setCenters] = useState<Center[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Center | null>(null);
@@ -36,6 +43,7 @@ const RecyclingCentersPage = () => {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [deleting, setDeleting] = useState<Center | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   const loadCenters = useCallback(async () => {
     try {
@@ -140,6 +148,7 @@ const RecyclingCentersPage = () => {
 
   const handleDelete = async () => {
     if (!deleting) return;
+    setDeleteError("");
     try {
       const res = await apiFetch(
         `/api/admin/recycling-centers/${deleting._id}`,
@@ -153,15 +162,30 @@ const RecyclingCentersPage = () => {
       setDeleting(null);
       await loadCenters();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete");
-      setDeleting(null);
+      setDeleteError(err instanceof Error ? err.message : "Failed to delete");
     }
   };
 
-  const filtered = centers.filter((center) =>
-    `${center.name} ${center.areaName} ${center.address}`
-      .toLowerCase()
-      .includes(search.toLowerCase()),
+  const filtered = centers
+    .filter((center) =>
+      `${center.name} ${center.areaName} ${center.address}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+    )
+    .filter((center) =>
+      statusFilter === ""
+        ? true
+        : statusFilter === "active"
+          ? center.isActive
+          : !center.isActive,
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paged = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
   );
 
   const inputClass =
@@ -205,12 +229,37 @@ const RecyclingCentersPage = () => {
         </p>
       )}
 
-      <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search by name or area..."
-        className={`${inputClass} mt-8 max-w-md`}
-      />
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <Search
+            size={18}
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#6B5D54] dark:text-[#CBB8A6]"
+            aria-hidden="true"
+          />
+          <input
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search by name or area..."
+            className={`${inputClass} pl-11`}
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+          className={`${inputClass} cursor-pointer sm:w-44`}
+          aria-label="Filter by status"
+        >
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
 
       {loading ? (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -226,61 +275,110 @@ const RecyclingCentersPage = () => {
           No recycling centers found.
         </p>
       ) : (
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((center) => (
-            <article
-              key={center._id}
-              className="rounded-3xl border border-[#E7D8C8] bg-white p-6 dark:border-[#4A3328] dark:bg-[#2B1B14]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DFBFA0]/50 text-[#7A3E26] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]">
-                  <Recycle size={22} aria-hidden="true" />
-                </span>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold ${
-                    center.isActive
-                      ? "bg-[#DCFCE7] text-[#166534]"
-                      : "bg-[#FEE2E2] text-[#991B1B]"
-                  }`}
-                >
-                  {center.isActive ? "Active" : "Inactive"}
-                </span>
-              </div>
-              <h2 className="mt-4 text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
-                {center.name}
-              </h2>
-              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
-                <MapPin size={15} aria-hidden="true" />
-                {center.address || center.areaName}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => openEdit(center)}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#DFBFA0]/50 px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]"
-                >
-                  <Pencil size={15} aria-hidden="true" />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleActive(center)}
-                  className="cursor-pointer rounded-lg bg-[#DBEAFE] px-4 py-2.5 text-sm font-semibold text-[#0C45B0] transition-colors duration-200 hover:bg-[#BFDBFE]"
-                >
-                  {center.isActive ? "Deactivate" : "Activate"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleting(center)}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#FEE2E2] px-4 py-2.5 text-sm font-semibold text-[#991B1B] transition-colors duration-200 hover:bg-[#FECACA]"
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                  Delete
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+        <>
+          <p className="mt-6 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+            {Math.min(currentPage * PAGE_SIZE, filtered.length)} of{" "}
+            {filtered.length} centers
+          </p>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {paged.map((center) => (
+              <article
+                key={center._id}
+                className="rounded-3xl border border-[#E7D8C8] bg-white p-6 dark:border-[#4A3328] dark:bg-[#2B1B14]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DFBFA0]/50 text-[#7A3E26] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]">
+                    <Recycle size={22} aria-hidden="true" />
+                  </span>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      center.isActive
+                        ? "bg-[#DCFCE7] text-[#166534]"
+                        : "bg-[#FEE2E2] text-[#991B1B]"
+                    }`}
+                  >
+                    {center.isActive ? "Active" : "Inactive"}
+                  </span>
+                </div>
+                <h2 className="mt-4 text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                  {center.name}
+                </h2>
+                <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+                  <MapPin size={15} aria-hidden="true" />
+                  {center.address || center.areaName}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(center)}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#DFBFA0]/50 px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]"
+                  >
+                    <Pencil size={15} aria-hidden="true" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(center)}
+                    className="cursor-pointer rounded-lg bg-[#DBEAFE] px-4 py-2.5 text-sm font-semibold text-[#0C45B0] transition-colors duration-200 hover:bg-[#BFDBFE]"
+                  >
+                    {center.isActive ? "Deactivate" : "Activate"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleting(center);
+                      setDeleteError("");
+                    }}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#FEE2E2] px-4 py-2.5 text-sm font-semibold text-[#991B1B] transition-colors duration-200 hover:bg-[#FECACA]"
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
+                    Delete
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                aria-label="Previous page"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E7D8C8] bg-white text-[#7A3E26] transition-colors duration-200 hover:bg-[#F7EFE6] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+              >
+                <ChevronLeft size={19} aria-hidden="true" />
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    onClick={() => setPage(pageNumber)}
+                    className={`h-11 w-11 cursor-pointer rounded-lg text-sm font-bold transition-colors duration-200 ${
+                      pageNumber === currentPage
+                        ? "bg-[#0C45B0] text-white"
+                        : "border border-[#E7D8C8] bg-white text-[#7A3E26] hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                aria-label="Next page"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E7D8C8] bg-white text-[#7A3E26] transition-colors duration-200 hover:bg-[#F7EFE6] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+              >
+                <ChevronRight size={19} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {formOpen && (
@@ -408,6 +506,14 @@ const RecyclingCentersPage = () => {
               <p className="mt-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
                 {deleting.name} will be removed permanently.
               </p>
+              {deleteError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+                >
+                  {deleteError}
+                </p>
+              )}
               <div className="mt-6 grid grid-cols-2 gap-3">
                 <button
                   type="button"
