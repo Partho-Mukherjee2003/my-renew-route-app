@@ -99,39 +99,6 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* How it works: three stops on one route */}
-        <div>
-          <ol className="grid border-t border-[#DFBFA0] py-8 sm:grid-cols-3 sm:gap-8 dark:border-[#4A3328]">
-            {steps.map((step, i) => (
-              <li
-                key={step.title}
-                className="hero-rise relative flex gap-4 pb-7 last:pb-0 sm:block sm:pb-0"
-                style={{ animationDelay: `${0.3 + i * 0.12}s` }}
-              >
-                {/* dashed route between stops */}
-                {i < steps.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-[17px] top-9 border-l-2 border-dashed border-[#DFBFA0] sm:-right-8 sm:bottom-auto sm:left-9 sm:top-[17px] sm:border-l-0 sm:border-t-2 dark:border-[#4A3328]"
-                  />
-                )}
-
-                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7A3E26] text-sm font-bold text-white dark:bg-[#DFBFA0] dark:text-[#2B211C]">
-                  {i + 1}
-                </span>
-
-                <div className="sm:mt-4">
-                  <h2 className="text-base font-bold text-[#2B211C] dark:text-[#F7EFE6]">
-                    {step.title}
-                  </h2>
-                  <p className="mt-1 max-w-xs text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
-                    {step.text}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
       </div>
     </section>
   );
