@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -151,11 +151,7 @@ const YoutubeIcon = () => {
 const Footer = () => {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
-  const [year, setYear] = useState(2026);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+  const year = 2026;
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,11 +162,23 @@ const Footer = () => {
   };
 
   const socialLinks = [
-    { name: "Facebook", href: "#", icon: <FacebookIcon /> },
-    { name: "Instagram", href: "#", icon: <InstagramIcon /> },
-    { name: "X", href: "#", icon: <XIcon /> },
-    { name: "LinkedIn", href: "#", icon: <LinkedinIcon /> },
-    { name: "YouTube", href: "#", icon: <YoutubeIcon /> },
+    {
+      name: "Facebook",
+      href: "https://www.facebook.com",
+      icon: <FacebookIcon />,
+    },
+    {
+      name: "Instagram",
+      href: "https://www.instagram.com",
+      icon: <InstagramIcon />,
+    },
+    { name: "X", href: "https://x.com", icon: <XIcon /> },
+    {
+      name: "LinkedIn",
+      href: "https://www.linkedin.com",
+      icon: <LinkedinIcon />,
+    },
+    { name: "YouTube", href: "https://www.youtube.com", icon: <YoutubeIcon /> },
   ];
 
   return (
@@ -193,7 +201,7 @@ const Footer = () => {
             </p>
           </div>
           <Link
-            href="/register"
+            href="/dashboard/request-pickup"
             className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#0C45B0] px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#DFBFA0] hover:text-[#2B211C]"
           >
             Request Waste Pickup
@@ -227,6 +235,8 @@ const Footer = () => {
                 <a
                   key={social.name}
                   href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
                   aria-label={social.name}
                   className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#F7EFE6] transition-colors duration-200 hover:border-[#DFBFA0] hover:bg-[#DFBFA0] hover:text-[#7A3E26]"
                 >
@@ -305,10 +315,10 @@ const Footer = () => {
                   <Phone size={17} />
                 </span>
                 <a
-                  href="tel:+8801XXXXXXXXX"
+                  href="tel:+8801700123456"
                   className="cursor-pointer transition-colors duration-200 hover:text-white"
                 >
-                  +880 1XXX-XXXXXX
+                  +880 1700-123456
                 </a>
               </li>
               <li className="flex items-start gap-3">
