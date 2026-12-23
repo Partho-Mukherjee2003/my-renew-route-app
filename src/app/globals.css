@@ -1,2 +1,47 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
+body {
+  background: #f7efe6;
+  color: #2b211c;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dark body {
+  background: #17100d;
+  color: #f7efe6;
+}
+
+/* Theme change: circle reveal from the toggle button */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes routeMove {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.route-line {
+  animation: routeMove 1.6s linear infinite;
+}
+
+@keyframes menuSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-line {
+    animation: none;
+  }
+}
