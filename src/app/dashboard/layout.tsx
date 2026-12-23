@@ -59,7 +59,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     <div className="min-h-screen bg-[#F7EFE6] lg:flex dark:bg-[#17100D]">
       <DashboardSidebar />
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-        {children}
+        <div className="mx-auto w-full max-w-7xl">{children}</div>
       </main>
     </div>
   );
