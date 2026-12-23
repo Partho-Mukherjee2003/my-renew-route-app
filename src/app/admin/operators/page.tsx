@@ -3,6 +3,8 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import {
+  ChevronLeft,
+  ChevronRight,
   Eye,
   EyeOff,
   Loader2,
@@ -25,13 +27,36 @@ type Operator = {
   isActive: boolean;
 };
 
+type OperatorDetails = {
+  operator: Operator;
+  stats: {
+    totalAssigned: number;
+    scheduled: number;
+    collected: number;
+    completed: number;
+    totalCollectedKg: number;
+    totalRevenue: number;
+  };
+  requests: {
+    _id: string;
+    requestNumber: string;
+    customerName: string;
+    areaName: string;
+    status: string;
+    finalFee: number | null;
+    estimatedFee: number;
+  }[];
+};
+
 const emptyForm = { name: "", email: "", phone: "", password: "" };
+const PAGE_SIZE = 6;
 
 const AdminOperatorsPage = () => {
   const [operators, setOperators] = useState<Operator[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Operator | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -41,6 +66,9 @@ const AdminOperatorsPage = () => {
   const [success, setSuccess] = useState("");
   const [deleting, setDeleting] = useState<Operator | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [details, setDetails] = useState<OperatorDetails | null>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
 
   const loadOperators = useCallback(async () => {
     try {
@@ -102,6 +130,24 @@ const AdminOperatorsPage = () => {
     setFormOpen(true);
   };
 
+  const openDetails = async (operator: Operator) => {
+    setDetailsLoading(true);
+    try {
+      const res = await apiFetch(
+        `/api/admin/operators/${operator._id}/details`,
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to load details");
+      setDetails(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load operator details",
+      );
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -145,13 +191,17 @@ const AdminOperatorsPage = () => {
   const handleDelete = async () => {
     if (!deleting) return;
     setDeleteLoading(true);
+    setDeleteError("");
     const res = await apiFetch(`/api/admin/operators/${deleting._id}`, {
       method: "DELETE",
     });
+    const data = await res.json().catch(() => ({}));
     setDeleteLoading(false);
     if (res.ok) {
       setDeleting(null);
       await loadOperators();
+    } else {
+      setDeleteError(data.message || "Failed to delete operator");
     }
   };
 
@@ -159,6 +209,12 @@ const AdminOperatorsPage = () => {
     (operator) =>
       operator.name.toLowerCase().includes(search.toLowerCase()) ||
       operator.email.toLowerCase().includes(search.toLowerCase()),
+  );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paged = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
   );
 
   const inputClass =
@@ -203,7 +259,10 @@ const AdminOperatorsPage = () => {
         <input
           type="search"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           placeholder="Search operators..."
           className={`${inputClass} pl-11`}
         />
@@ -230,78 +289,226 @@ const AdminOperatorsPage = () => {
           No operators yet. Add your first operator.
         </p>
       ) : (
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((operator) => (
-            <article
-              key={operator._id}
-              className="flex flex-col rounded-3xl border border-[#E7D8C8] bg-white p-6 dark:border-[#4A3328] dark:bg-[#2B1B14]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                {operator.image ? (
-                  <Image
-                    src={operator.image}
-                    alt={operator.name}
-                    width={52}
-                    height={52}
-                    className="h-[52px] w-[52px] rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#7A3E26] text-lg font-bold text-white">
-                    {operator.name?.trim()[0]?.toUpperCase() || "O"}
+        <>
+          <p className="mt-6 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+            {Math.min(currentPage * PAGE_SIZE, filtered.length)} of{" "}
+            {filtered.length} operators
+          </p>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {paged.map((operator) => (
+              <article
+                key={operator._id}
+                className="flex flex-col rounded-3xl border border-[#E7D8C8] bg-white p-6 dark:border-[#4A3328] dark:bg-[#2B1B14]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  {operator.image ? (
+                    <Image
+                      src={operator.image}
+                      alt={operator.name}
+                      width={52}
+                      height={52}
+                      className="h-[52px] w-[52px] rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#7A3E26] text-lg font-bold text-white">
+                      {operator.name?.trim()[0]?.toUpperCase() || "O"}
+                    </span>
+                  )}
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      operator.isActive
+                        ? "bg-[#DCFCE7] text-[#166534]"
+                        : "bg-[#FEE2E2] text-[#991B1B]"
+                    }`}
+                  >
+                    {operator.isActive ? "Active" : "Inactive"}
                   </span>
-                )}
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                    operator.isActive
-                      ? "bg-[#DCFCE7] text-[#166534]"
-                      : "bg-[#FEE2E2] text-[#991B1B]"
-                  }`}
+                </div>
+                <h2 className="mt-4 text-lg font-bold text-[#2B211C] dark:text-[#F7EFE6]">
+                  {operator.name}
+                </h2>
+                <p className="mt-1.5 flex items-center gap-2 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+                  <Mail size={15} aria-hidden="true" />
+                  {operator.email}
+                </p>
+                <p className="mt-1 flex items-center gap-2 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+                  <Phone size={15} aria-hidden="true" />
+                  {operator.phone || "No phone"}
+                </p>
+                <div className="mt-5 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openDetails(operator)}
+                    disabled={detailsLoading}
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#7A3E26] px-3 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Eye size={15} aria-hidden="true" />
+                    Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(operator)}
+                    className="flex-1 cursor-pointer rounded-lg border border-[#E7D8C8] px-3 py-2.5 text-sm font-semibold text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:text-[#F7EFE6] dark:hover:bg-[#201511]"
+                  >
+                    {operator.isActive ? "Deactivate" : "Activate"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(operator)}
+                    aria-label={`Edit ${operator.name}`}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#DFBFA0]/50 text-[#7A3E26] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]"
+                  >
+                    <Pencil size={17} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleting(operator);
+                      setDeleteError("");
+                    }}
+                    aria-label={`Delete ${operator.name}`}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#FEE2E2] text-[#991B1B] transition-colors duration-200 hover:bg-[#FECACA]"
+                  >
+                    <Trash2 size={17} aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                aria-label="Previous page"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E7D8C8] bg-white text-[#7A3E26] transition-colors duration-200 hover:bg-[#F7EFE6] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+              >
+                <ChevronLeft size={19} aria-hidden="true" />
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    onClick={() => setPage(pageNumber)}
+                    className={`h-11 w-11 cursor-pointer rounded-lg text-sm font-bold transition-colors duration-200 ${
+                      pageNumber === currentPage
+                        ? "bg-[#0C45B0] text-white"
+                        : "border border-[#E7D8C8] bg-white text-[#7A3E26] hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                aria-label="Next page"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E7D8C8] bg-white text-[#7A3E26] transition-colors duration-200 hover:bg-[#F7EFE6] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4A3328] dark:bg-[#2B1B14] dark:text-[#DFBFA0]"
+              >
+                <ChevronRight size={19} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {details && (
+        <div
+          className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
+          onClick={() => setDetails(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="flex min-h-full items-center justify-center p-4">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-7 dark:bg-[#2B1B14]"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                    {details.operator.name}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+                    {details.operator.email} ·{" "}
+                    {details.operator.phone || "No phone"} ·{" "}
+                    {details.operator.isActive ? "Active" : "Inactive"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetails(null)}
+                  aria-label="Close"
+                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F7EFE6] text-[#2B211C] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#201511] dark:text-[#F7EFE6]"
                 >
-                  {operator.isActive ? "Active" : "Inactive"}
-                </span>
+                  <X size={18} aria-hidden="true" />
+                </button>
               </div>
-              <h2 className="mt-4 text-lg font-bold text-[#2B211C] dark:text-[#F7EFE6]">
-                {operator.name}
-              </h2>
-              <p className="mt-1.5 flex items-center gap-2 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
-                <Mail size={15} aria-hidden="true" />
-                {operator.email}
-              </p>
-              <p className="mt-1 flex items-center gap-2 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
-                <Phone size={15} aria-hidden="true" />
-                {operator.phone || "No phone"}
-              </p>
-              <div className="mt-5 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(operator)}
-                  className="flex-1 cursor-pointer rounded-lg border border-[#E7D8C8] px-3 py-2.5 text-sm font-semibold text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:text-[#F7EFE6] dark:hover:bg-[#201511]"
-                >
-                  {operator.isActive ? "Deactivate" : "Activate"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEditForm(operator)}
-                  aria-label={`Edit ${operator.name}`}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#DFBFA0]/50 text-[#7A3E26] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#7A3E26]/40 dark:text-[#DFBFA0]"
-                >
-                  <Pencil size={17} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleting(operator)}
-                  aria-label={`Delete ${operator.name}`}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#FEE2E2] text-[#991B1B] transition-colors duration-200 hover:bg-[#FECACA]"
-                >
-                  <Trash2 size={17} aria-hidden="true" />
-                </button>
+
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  ["Assigned", details.stats.totalAssigned],
+                  ["Scheduled", details.stats.scheduled],
+                  ["Collected", details.stats.collected],
+                  ["Completed", details.stats.completed],
+                  ["Collected kg", details.stats.totalCollectedKg],
+                  ["Revenue", `৳${details.stats.totalRevenue}`],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="rounded-2xl bg-[#F7EFE6] p-4 text-center dark:bg-[#201511]"
+                  >
+                    <p className="text-xl font-extrabold text-[#7A3E26] dark:text-[#DFBFA0]">
+                      {value}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold tracking-wide text-[#6B5D54] uppercase dark:text-[#CBB8A6]">
+                      {label}
+                    </p>
+                  </div>
+                ))}
               </div>
-            </article>
-          ))}
+
+              <h3 className="mt-6 font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                Assigned Requests
+              </h3>
+              {details.requests.length === 0 ? (
+                <p className="mt-3 text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+                  No requests assigned yet.
+                </p>
+              ) : (
+                <div className="mt-3 space-y-2">
+                  {details.requests.map((request) => (
+                    <div
+                      key={request._id}
+                      className="flex flex-wrap items-center gap-2 rounded-xl bg-[#F7EFE6] px-4 py-3 text-sm dark:bg-[#201511]"
+                    >
+                      <strong className="text-[#2B211C] dark:text-[#F7EFE6]">
+                        {request.requestNumber}
+                      </strong>
+                      <span className="text-[#6B5D54] dark:text-[#CBB8A6]">
+                        {request.customerName} · {request.areaName}
+                      </span>
+                      <span className="ml-auto rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-bold text-[#0C45B0]">
+                        {request.status.replaceAll("_", " ")}
+                      </span>
+                      <strong className="text-[#0C45B0] dark:text-[#8FB3FF]">
+                        ৳{request.finalFee ?? request.estimatedFee}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Add / Edit modal */}
       {formOpen && (
         <div
           className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
@@ -433,7 +640,6 @@ const AdminOperatorsPage = () => {
         </div>
       )}
 
-      {/* Delete confirm modal */}
       {deleting && (
         <div
           className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
@@ -456,6 +662,14 @@ const AdminOperatorsPage = () => {
                 This cannot be undone. If this operator has collection records,
                 deactivate them instead.
               </p>
+              {deleteError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+                >
+                  {deleteError}
+                </p>
+              )}
               <div className="mt-6 flex gap-3">
                 <button
                   type="button"
