@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheckBig, Loader2 } from "lucide-react";
+import { CircleCheckBig, ImagePlus, Loader2, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 type Category = {
@@ -26,6 +26,7 @@ type Area = {
 type SelectedItem = {
   estimatedKg: string;
   description: string;
+  image: string;
 };
 
 const timeSlots = [
@@ -41,6 +42,7 @@ const RequestPickupPage = () => {
   const [areas, setAreas] = useState<Area[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Record<string, SelectedItem>>({});
+  const [uploadingId, setUploadingId] = useState("");
   const [pickupAddress, setPickupAddress] = useState("");
   const [areaId, setAreaId] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
@@ -84,7 +86,7 @@ const RequestPickupPage = () => {
       if (next[category._id]) {
         delete next[category._id];
       } else {
-        next[category._id] = { estimatedKg: "", description: "" };
+        next[category._id] = { estimatedKg: "", description: "", image: "" };
       }
       return next;
     });
@@ -95,6 +97,34 @@ const RequestPickupPage = () => {
       ...prev,
       [id]: { ...prev[id], [field]: value },
     }));
+  };
+
+  const uploadWasteImage = async (id: string, file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must be smaller than 5 MB.");
+      return;
+    }
+    setError("");
+    setUploadingId(id);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(
+        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+        { method: "POST", body: formData },
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error("Image upload failed");
+      updateItem(id, "image", data.data.display_url || data.data.url);
+    } catch {
+      setError("Image upload failed. Please try again.");
+    } finally {
+      setUploadingId("");
+    }
   };
 
   const selectedCategories = categories.filter((c) => selected[c._id]);
@@ -130,6 +160,7 @@ const RequestPickupPage = () => {
             categoryId: category._id,
             estimatedKg: Number(selected[category._id].estimatedKg),
             description: selected[category._id].description,
+            image: selected[category._id].image,
           })),
           pickupAddress,
           areaId,
@@ -192,7 +223,6 @@ const RequestPickupPage = () => {
       )}
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-        {/* Step 1: categories */}
         <section className="rounded-3xl border border-[#E7D8C8] bg-white p-6 sm:p-8 dark:border-[#4A3328] dark:bg-[#2B1B14]">
           <h2 className="flex items-center gap-3 text-xl font-bold text-[#2B211C] dark:text-[#F7EFE6]">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7A3E26] text-sm font-bold text-white">
@@ -204,6 +234,7 @@ const RequestPickupPage = () => {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {categories.map((category) => {
               const isSelected = !!selected[category._id];
+              const item = selected[category._id];
               return (
                 <div
                   key={category._id}
@@ -239,45 +270,94 @@ const RequestPickupPage = () => {
                     </span>
                   </label>
 
-                  {isSelected && (
-                    <div className="mt-4 grid gap-3 sm:grid-cols-[130px_1fr]">
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#6B5D54] dark:text-[#CBB8A6]">
-                          Estimated kg
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          step="any"
-                          value={selected[category._id].estimatedKg}
-                          onChange={(e) =>
-                            updateItem(
-                              category._id,
-                              "estimatedKg",
-                              e.target.value,
-                            )
-                          }
-                          placeholder="e.g. 5"
-                          className={inputClass}
-                        />
+                  {isSelected && item && (
+                    <div className="mt-4 space-y-3">
+                      <div className="grid gap-3 sm:grid-cols-[130px_1fr]">
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-[#6B5D54] dark:text-[#CBB8A6]">
+                            Estimated kg
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            step="any"
+                            value={item.estimatedKg}
+                            onChange={(e) =>
+                              updateItem(
+                                category._id,
+                                "estimatedKg",
+                                e.target.value,
+                              )
+                            }
+                            placeholder="e.g. 5"
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-[#6B5D54] dark:text-[#CBB8A6]">
+                            Description (optional)
+                          </label>
+                          <input
+                            value={item.description}
+                            onChange={(e) =>
+                              updateItem(
+                                category._id,
+                                "description",
+                                e.target.value,
+                              )
+                            }
+                            placeholder="e.g. Mostly bottles"
+                            className={inputClass}
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-[#6B5D54] dark:text-[#CBB8A6]">
-                          Description (optional)
+
+                      {item.image ? (
+                        <div className="relative overflow-hidden rounded-2xl">
+                          <Image
+                            src={item.image}
+                            alt={`${category.name} waste`}
+                            width={640}
+                            height={360}
+                            className="h-40 w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateItem(category._id, "image", "")
+                            }
+                            aria-label="Remove waste photo"
+                            className="absolute top-3 right-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#2B211C]/70 text-white transition-colors duration-200 hover:bg-[#991B1B]"
+                          >
+                            <X size={18} aria-hidden="true" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#DFBFA0] bg-white px-4 py-4 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:border-[#0C45B0] hover:text-[#0C45B0] dark:bg-[#2B1B14] dark:text-[#DFBFA0]">
+                          {uploadingId === category._id ? (
+                            <Loader2
+                              size={18}
+                              className="animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <ImagePlus size={18} aria-hidden="true" />
+                          )}
+                          {uploadingId === category._id
+                            ? "Uploading to ImgBB..."
+                            : "Add a photo of your waste (optional)"}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) uploadWasteImage(category._id, file);
+                              e.target.value = "";
+                            }}
+                          />
                         </label>
-                        <input
-                          value={selected[category._id].description}
-                          onChange={(e) =>
-                            updateItem(
-                              category._id,
-                              "description",
-                              e.target.value,
-                            )
-                          }
-                          placeholder="e.g. Mostly bottles"
-                          className={inputClass}
-                        />
-                      </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -286,7 +366,6 @@ const RequestPickupPage = () => {
           </div>
         </section>
 
-        {/* Step 2: pickup details */}
         <section className="rounded-3xl border border-[#E7D8C8] bg-white p-6 sm:p-8 dark:border-[#4A3328] dark:bg-[#2B1B14]">
           <h2 className="flex items-center gap-3 text-xl font-bold text-[#2B211C] dark:text-[#F7EFE6]">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7A3E26] text-sm font-bold text-white">
@@ -368,7 +447,6 @@ const RequestPickupPage = () => {
           </div>
         </section>
 
-        {/* Step 3: review */}
         <section className="rounded-3xl border border-[#E7D8C8] bg-white p-6 sm:p-8 dark:border-[#4A3328] dark:bg-[#2B1B14]">
           <h2 className="flex items-center gap-3 text-xl font-bold text-[#2B211C] dark:text-[#F7EFE6]">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7A3E26] text-sm font-bold text-white">
@@ -426,7 +504,7 @@ const RequestPickupPage = () => {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <button
               type="submit"
-              disabled={submitting || !!success}
+              disabled={submitting || !!success || uploadingId !== ""}
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0C45B0] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#09388F] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting && <Loader2 size={17} className="animate-spin" />}
