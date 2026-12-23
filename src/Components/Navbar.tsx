@@ -1,9 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowRight, Menu, Moon, Sun, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  ChevronDown,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Menu,
+  Moon,
+  PencilLine,
+  Sun,
+  UserRound,
+  X,
+} from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -71,24 +85,53 @@ const LoginButton = ({ onClick }: { onClick?: () => void }) => (
 );
 
 const RegisterButton = ({ onClick }: { onClick?: () => void }) => (
-  <Link
-    href="/register"
-    onClick={onClick}
-    className="group inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#0C45B0] bg-[#0C45B0] px-4 py-2 text-sm font-semibold text-white transition duration-200 hover:bg-[#09388F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C45B0] active:scale-95"
-  >
-    Register
-    <ArrowRight
-      size={16}
+  <span className="relative inline-flex overflow-hidden rounded-lg p-[2px]">
+    <span
       aria-hidden="true"
-      className="transition-transform duration-200 group-hover:translate-x-1"
+      className="absolute top-1/2 left-1/2 aspect-square w-[260%] -translate-x-1/2 -translate-y-1/2 animate-[borderGlow_3s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_260deg,#DFBFA0_320deg,#0C45B0_360deg)]"
     />
-  </Link>
+    <Link
+      href="/register"
+      onClick={onClick}
+      className="group relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[6px] bg-[#0C45B0] px-4 py-2 text-sm font-semibold text-white transition duration-200 hover:bg-[#09388F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C45B0] active:scale-95"
+    >
+      Register
+      <ArrowRight
+        size={16}
+        aria-hidden="true"
+        className="transition-transform duration-200 group-hover:translate-x-1"
+      />
+    </Link>
+  </span>
 );
+
+const getDashboardHref = (role?: string | null) => {
+  if (role === "admin") return "/admin/dashboard";
+  if (role === "operator") return "/operator/dashboard";
+  return "/dashboard";
+};
+
+const getInitials = (name?: string | null) => {
+  if (!name) return "U";
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join("");
+};
 
 const Navbar = () => {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -115,6 +158,26 @@ const Navbar = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(e.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProfileOpen(false);
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("mousedown", onClickOutside);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, []);
+
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const root = document.documentElement;
     const apply = () => {
@@ -126,13 +189,11 @@ const Navbar = () => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // Older browsers: switch instantly
     if (!document.startViewTransition || reduceMotion) {
       apply();
       return;
     }
 
-    // The new theme spreads out in a circle from the button
     const rect = e.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
@@ -158,10 +219,40 @@ const Navbar = () => {
     });
   };
 
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    await authClient.signOut();
+    setLoggingOut(false);
+    setProfileOpen(false);
+    setMenuOpen(false);
+    router.push("/");
+    router.refresh();
+  };
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
   };
+
+  const dashboardHref = getDashboardHref(user?.role);
+
+  const avatar = (sizeClass: string) =>
+    user?.image ? (
+      <Image
+        src={user.image}
+        alt={user.name || "Profile picture"}
+        width={44}
+        height={44}
+        className={`${sizeClass} shrink-0 rounded-full border-2 border-[#DFBFA0] object-cover dark:border-[#4A3328]`}
+      />
+    ) : (
+      <span
+        aria-hidden="true"
+        className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-[#7A3E26] text-sm font-bold text-white`}
+      >
+        {getInitials(user?.name)}
+      </span>
+    );
 
   return (
     <header
@@ -226,9 +317,112 @@ const Navbar = () => {
             />
           </button>
 
+          {/* Desktop auth area */}
           <div className="hidden items-center gap-3 sm:flex">
-            <LoginButton />
-            <RegisterButton />
+            {isPending ? (
+              <span
+                aria-hidden="true"
+                className="h-10 w-36 animate-pulse rounded-lg bg-[#DFBFA0]/50 dark:bg-[#4A3328]/60"
+              />
+            ) : user ? (
+              <>
+                <Link
+                  href={dashboardHref}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0C45B0] px-4 py-2 text-sm font-semibold text-white transition duration-200 hover:bg-[#09388F] active:scale-95"
+                >
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  Dashboard
+                </Link>
+
+                <div ref={profileRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen(!profileOpen)}
+                    aria-haspopup="menu"
+                    aria-expanded={profileOpen}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-full border border-[#E7D8C8] bg-white py-1 pr-3 pl-1 transition-colors duration-200 hover:border-[#DFBFA0] hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:bg-[#2B1B14] dark:hover:bg-[#201511]"
+                  >
+                    {avatar("h-9 w-9")}
+                    <span className="max-w-28 truncate text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                      {user.name}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      aria-hidden="true"
+                      className={`shrink-0 text-[#6B5D54] transition-transform duration-300 dark:text-[#CBB8A6] ${
+                        profileOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {profileOpen && (
+                    <div
+                      role="menu"
+                      className="absolute top-[calc(100%+10px)] right-0 w-64 overflow-hidden rounded-2xl border border-[#E7D8C8] bg-white shadow-[0_24px_50px_-20px_rgba(122,62,38,0.4)] [animation:menuSlide_0.2s_ease-out] dark:border-[#4A3328] dark:bg-[#2B1B14]"
+                    >
+                      <div className="flex items-center gap-3 border-b border-[#E7D8C8] bg-[#F7EFE6] px-4 py-3.5 dark:border-[#4A3328] dark:bg-[#201511]">
+                        {avatar("h-11 w-11")}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-[#2B211C] dark:text-[#F7EFE6]">
+                            {user.name}
+                          </p>
+                          <p className="truncate text-xs text-[#6B5D54] dark:text-[#CBB8A6]">
+                            {user.email}
+                          </p>
+                          <span className="mt-1 inline-block rounded-full bg-[#DFBFA0]/60 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#7A3E26] uppercase dark:bg-[#7A3E26]/50 dark:text-[#DFBFA0]">
+                            {user.role || "customer"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-2">
+                        <Link
+                          href="/dashboard/profile"
+                          onClick={() => setProfileOpen(false)}
+                          role="menuitem"
+                          className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] hover:text-[#7A3E26] dark:text-[#F7EFE6] dark:hover:bg-[#201511] dark:hover:text-[#F0D9BE]"
+                        >
+                          <UserRound size={17} aria-hidden="true" />
+                          Profile
+                        </Link>
+                        <Link
+                          href="/dashboard/profile/update"
+                          onClick={() => setProfileOpen(false)}
+                          role="menuitem"
+                          className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] hover:text-[#7A3E26] dark:text-[#F7EFE6] dark:hover:bg-[#201511] dark:hover:text-[#F0D9BE]"
+                        >
+                          <PencilLine size={17} aria-hidden="true" />
+                          Update Profile
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          disabled={loggingOut}
+                          role="menuitem"
+                          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#991B1B] transition-colors duration-200 hover:bg-[#FEE2E2] disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#FCA5A5] dark:hover:bg-[#991B1B]/20"
+                        >
+                          {loggingOut ? (
+                            <Loader2
+                              size={17}
+                              className="animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <LogOut size={17} aria-hidden="true" />
+                          )}
+                          {loggingOut ? "Logging out..." : "Logout"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <LoginButton />
+                <RegisterButton />
+              </>
+            )}
           </div>
 
           <button
@@ -245,6 +439,23 @@ const Navbar = () => {
       {menuOpen && (
         <div className="border-t border-[#E7D8C8] bg-[#F7EFE6] px-4 py-4 [animation:menuSlide_0.25s_ease-out] lg:hidden dark:border-[#4A3328] dark:bg-[#201511]">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
+            {user && (
+              <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#E7D8C8] bg-white px-4 py-3.5 dark:border-[#4A3328] dark:bg-[#2B1B14]">
+                {avatar("h-11 w-11")}
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-[#2B211C] dark:text-[#F7EFE6]">
+                    {user.name}
+                  </p>
+                  <p className="truncate text-xs text-[#6B5D54] dark:text-[#CBB8A6]">
+                    {user.email}
+                  </p>
+                </div>
+                <span className="ml-auto shrink-0 rounded-full bg-[#DFBFA0]/60 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#7A3E26] uppercase dark:bg-[#7A3E26]/50 dark:text-[#DFBFA0]">
+                  {user.role || "customer"}
+                </span>
+              </div>
+            )}
+
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -260,10 +471,58 @@ const Navbar = () => {
               </Link>
             ))}
 
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <LoginButton onClick={() => setMenuOpen(false)} />
-              <RegisterButton onClick={() => setMenuOpen(false)} />
-            </div>
+            {user ? (
+              <div className="mt-3 space-y-2">
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0C45B0] px-4 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#09388F]"
+                >
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  Dashboard
+                </Link>
+                <div className="grid grid-cols-2 gap-3">
+                  <Link
+                    href="/dashboard/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#7A3E26] px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#7A3E26] hover:text-white dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:hover:bg-[#DFBFA0] dark:hover:text-[#2B211C]"
+                  >
+                    <UserRound size={16} aria-hidden="true" />
+                    Profile
+                  </Link>
+                  <Link
+                    href="/dashboard/profile/update"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#7A3E26] px-4 py-2.5 text-sm font-semibold text-[#7A3E26] transition-colors duration-200 hover:bg-[#7A3E26] hover:text-white dark:border-[#DFBFA0] dark:text-[#DFBFA0] dark:hover:bg-[#DFBFA0] dark:hover:text-[#2B211C]"
+                  >
+                    <PencilLine size={16} aria-hidden="true" />
+                    Update
+                  </Link>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#FEE2E2] px-4 py-3 text-sm font-semibold text-[#991B1B] transition-colors duration-200 hover:bg-[#FECACA] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#991B1B]/25 dark:text-[#FCA5A5]"
+                >
+                  {loggingOut ? (
+                    <Loader2
+                      size={16}
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <LogOut size={16} aria-hidden="true" />
+                  )}
+                  {loggingOut ? "Logging out..." : "Logout"}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <LoginButton onClick={() => setMenuOpen(false)} />
+                <RegisterButton onClick={() => setMenuOpen(false)} />
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -45,3 +45,39 @@ body {
     animation: none;
   }
 }
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slowZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes borderGlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[fadeUp_0\.7s_ease_both\],
+  .animate-\[slowZoom_18s_ease-in-out_infinite_alternate\],
+  .animate-\[borderGlow_3s_linear_infinite\] {
+    animation: none;
+  }
+}
