@@ -225,7 +225,7 @@ const OperatorRequestsPage = () => {
     "w-full rounded-xl border border-[#E7D8C8] bg-white px-4 py-3 text-[15px] text-[#2B211C] outline-none transition-colors duration-200 placeholder:text-[#6B5D54]/60 focus:border-[#0C45B0] dark:border-[#4A3328] dark:bg-[#201511] dark:text-[#F7EFE6] dark:focus:border-[#8FB3FF]";
 
   return (
-    <div className="animate-[fadeUp_0.6s_ease_both]">
+    <div>
       <p className="text-sm font-semibold tracking-wide text-[#0C45B0] uppercase dark:text-[#8FB3FF]">
         Operator
       </p>
@@ -400,90 +400,94 @@ const OperatorRequestsPage = () => {
       {/* Schedule modal */}
       {scheduling && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2B211C]/60 p-4"
+          className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
           onClick={() => setScheduling(null)}
           role="dialog"
           aria-modal="true"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-7 dark:bg-[#2B1B14]"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
-                Confirm Schedule
-              </h2>
+          <div className="flex min-h-full items-center justify-center p-4">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-7 dark:bg-[#2B1B14]"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                  Confirm Schedule
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setScheduling(null)}
+                  aria-label="Close"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F7EFE6] text-[#2B211C] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#201511] dark:text-[#F7EFE6]"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
+                {scheduling.requestNumber} · {scheduling.customerName} ·{" "}
+                {scheduling.pickupAddress}, {scheduling.areaName}
+              </p>
+
+              {actionError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+                >
+                  {actionError}
+                </p>
+              )}
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label
+                    htmlFor="schedule-date"
+                    className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
+                  >
+                    Pickup date
+                  </label>
+                  <input
+                    id="schedule-date"
+                    type="date"
+                    required
+                    value={scheduleDate}
+                    onChange={(e) => setScheduleDate(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="schedule-slot"
+                    className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
+                  >
+                    Time slot
+                  </label>
+                  <select
+                    id="schedule-slot"
+                    value={scheduleSlot}
+                    onChange={(e) => setScheduleSlot(e.target.value)}
+                    className={`${inputClass} cursor-pointer`}
+                  >
+                    {timeSlots.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {slot}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setScheduling(null)}
-                aria-label="Close"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F7EFE6] text-[#2B211C] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#201511] dark:text-[#F7EFE6]"
+                onClick={handleSchedule}
+                disabled={actionLoading || !scheduleDate}
+                className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0C45B0] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#09388F] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <X size={18} aria-hidden="true" />
+                {actionLoading && (
+                  <Loader2 size={17} className="animate-spin" />
+                )}
+                {actionLoading ? "Saving..." : "Confirm Schedule"}
               </button>
             </div>
-            <p className="mt-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
-              {scheduling.requestNumber} · {scheduling.customerName} ·{" "}
-              {scheduling.pickupAddress}, {scheduling.areaName}
-            </p>
-
-            {actionError && (
-              <p
-                role="alert"
-                className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
-              >
-                {actionError}
-              </p>
-            )}
-
-            <div className="mt-5 space-y-4">
-              <div>
-                <label
-                  htmlFor="schedule-date"
-                  className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
-                >
-                  Pickup date
-                </label>
-                <input
-                  id="schedule-date"
-                  type="date"
-                  required
-                  value={scheduleDate}
-                  onChange={(e) => setScheduleDate(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="schedule-slot"
-                  className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
-                >
-                  Time slot
-                </label>
-                <select
-                  id="schedule-slot"
-                  value={scheduleSlot}
-                  onChange={(e) => setScheduleSlot(e.target.value)}
-                  className={`${inputClass} cursor-pointer`}
-                >
-                  {timeSlots.map((slot) => (
-                    <option key={slot} value={slot}>
-                      {slot}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSchedule}
-              disabled={actionLoading || !scheduleDate}
-              className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0C45B0] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#09388F] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {actionLoading && <Loader2 size={17} className="animate-spin" />}
-              {actionLoading ? "Saving..." : "Confirm Schedule"}
-            </button>
           </div>
         </div>
       )}
@@ -491,130 +495,134 @@ const OperatorRequestsPage = () => {
       {/* Collect modal */}
       {collecting && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#2B211C]/60 p-4"
+          className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
           onClick={() => setCollecting(null)}
           role="dialog"
           aria-modal="true"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="my-6 w-full max-w-lg animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-7 dark:bg-[#2B1B14]"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
-                Record Collection
-              </h2>
+          <div className="flex min-h-full items-center justify-center p-4">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-7 dark:bg-[#2B1B14]"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                  Record Collection
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setCollecting(null)}
+                  aria-label="Close"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F7EFE6] text-[#2B211C] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#201511] dark:text-[#F7EFE6]"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
+                {collecting.requestNumber} · Enter the actual weight you
+                collected. The final amount is calculated automatically.
+              </p>
+
+              {actionError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+                >
+                  {actionError}
+                </p>
+              )}
+
+              <div className="mt-5 space-y-4">
+                {collecting.items.map((item) => (
+                  <div
+                    key={item._id}
+                    className="rounded-2xl bg-[#F7EFE6] p-4 dark:bg-[#201511]"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-bold text-[#2B211C] dark:text-[#F7EFE6]">
+                        {item.categoryName}
+                      </p>
+                      <p className="text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
+                        ৳{item.pricePerKg}/kg · estimated {item.estimatedKg} kg
+                      </p>
+                    </div>
+                    <label className="mt-3 block">
+                      <span className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                        Actual weight (kg)
+                      </span>
+                      <input
+                        type="number"
+                        min="0.1"
+                        step="0.1"
+                        required
+                        value={actualWeights[item._id] || ""}
+                        onChange={(e) =>
+                          setActualWeights((prev) => ({
+                            ...prev,
+                            [item._id]: e.target.value,
+                          }))
+                        }
+                        className={inputClass}
+                      />
+                    </label>
+                  </div>
+                ))}
+
+                <div>
+                  <label
+                    htmlFor="proof-image"
+                    className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
+                  >
+                    Collection proof image URL (optional)
+                  </label>
+                  <input
+                    id="proof-image"
+                    type="url"
+                    value={proofImage}
+                    onChange={(e) => setProofImage(e.target.value)}
+                    placeholder="https://i.ibb.co.com/..."
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="operator-notes"
+                    className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
+                  >
+                    Notes (optional)
+                  </label>
+                  <textarea
+                    id="operator-notes"
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Anything about this collection..."
+                    className={`${inputClass} resize-none`}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-center justify-between rounded-2xl bg-[#F7EFE6] px-5 py-4 dark:bg-[#201511]">
+                <span className="text-sm font-semibold text-[#6B5D54] dark:text-[#CBB8A6]">
+                  Final amount
+                </span>
+                <span className="text-xl font-extrabold text-[#0C45B0] dark:text-[#8FB3FF]">
+                  ৳{collectTotal}
+                </span>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setCollecting(null)}
-                aria-label="Close"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F7EFE6] text-[#2B211C] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#201511] dark:text-[#F7EFE6]"
+                onClick={handleCollect}
+                disabled={actionLoading}
+                className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A3E26] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <X size={18} aria-hidden="true" />
+                {actionLoading && (
+                  <Loader2 size={17} className="animate-spin" />
+                )}
+                {actionLoading ? "Saving..." : "Save Collection"}
               </button>
             </div>
-            <p className="mt-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
-              {collecting.requestNumber} · Enter the actual weight you
-              collected. The final amount is calculated automatically.
-            </p>
-
-            {actionError && (
-              <p
-                role="alert"
-                className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
-              >
-                {actionError}
-              </p>
-            )}
-
-            <div className="mt-5 space-y-4">
-              {collecting.items.map((item) => (
-                <div
-                  key={item._id}
-                  className="rounded-2xl bg-[#F7EFE6] p-4 dark:bg-[#201511]"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-bold text-[#2B211C] dark:text-[#F7EFE6]">
-                      {item.categoryName}
-                    </p>
-                    <p className="text-sm text-[#6B5D54] dark:text-[#CBB8A6]">
-                      ৳{item.pricePerKg}/kg · estimated {item.estimatedKg} kg
-                    </p>
-                  </div>
-                  <label className="mt-3 block">
-                    <span className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
-                      Actual weight (kg)
-                    </span>
-                    <input
-                      type="number"
-                      min="0.1"
-                      step="0.1"
-                      required
-                      value={actualWeights[item._id] || ""}
-                      onChange={(e) =>
-                        setActualWeights((prev) => ({
-                          ...prev,
-                          [item._id]: e.target.value,
-                        }))
-                      }
-                      className={inputClass}
-                    />
-                  </label>
-                </div>
-              ))}
-
-              <div>
-                <label
-                  htmlFor="proof-image"
-                  className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
-                >
-                  Collection proof image URL (optional)
-                </label>
-                <input
-                  id="proof-image"
-                  type="url"
-                  value={proofImage}
-                  onChange={(e) => setProofImage(e.target.value)}
-                  placeholder="https://i.ibb.co.com/..."
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="operator-notes"
-                  className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]"
-                >
-                  Notes (optional)
-                </label>
-                <textarea
-                  id="operator-notes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Anything about this collection..."
-                  className={`${inputClass} resize-none`}
-                />
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center justify-between rounded-2xl bg-[#F7EFE6] px-5 py-4 dark:bg-[#201511]">
-              <span className="text-sm font-semibold text-[#6B5D54] dark:text-[#CBB8A6]">
-                Final amount
-              </span>
-              <span className="text-xl font-extrabold text-[#0C45B0] dark:text-[#8FB3FF]">
-                ৳{collectTotal}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCollect}
-              disabled={actionLoading}
-              className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A3E26] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {actionLoading && <Loader2 size={17} className="animate-spin" />}
-              {actionLoading ? "Saving..." : "Save Collection"}
-            </button>
           </div>
         </div>
       )}
