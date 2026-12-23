@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ClipboardList,
+  Factory,
   House,
   LayoutDashboard,
   Loader2,
@@ -42,6 +43,12 @@ const links = [
     note: "Where we collect",
     href: "/admin/areas",
     icon: MapPin,
+  },
+  {
+    name: "Recycling Centers",
+    note: "Where it is processed",
+    href: "/admin/recycling-centers",
+    icon: Factory,
   },
   {
     name: "Requests",
@@ -107,15 +114,13 @@ const AdminSidebar = () => {
         </span>
       </Link>
 
-      {/* Menu: the current page opens like a folder tab into the content */}
       <nav aria-label="Admin" className="relative mt-10">
         {activeIndex >= 0 && (
           <span
             aria-hidden="true"
-            className="absolute left-4 right-0 top-0 h-[60px] rounded-l-full bg-[#F7EFE6] transition-transform duration-500 ease-[cubic-bezier(.6,0,.2,1)] motion-reduce:transition-none dark:bg-[#17100D]"
+            className="absolute top-0 right-0 left-4 h-[60px] rounded-l-full bg-[#F7EFE6] transition-transform duration-500 ease-[cubic-bezier(.6,0,.2,1)] motion-reduce:transition-none dark:bg-[#17100D]"
             style={{ transform: `translateY(${activeIndex * 60}px)` }}
           >
-            {/* inward curves above and below the tab */}
             <span className="absolute -top-5 right-0 h-5 w-5 bg-[radial-gradient(circle_at_0_0,transparent_20px,#F7EFE6_20.5px)] dark:bg-[radial-gradient(circle_at_0_0,transparent_20px,#17100D_20.5px)]" />
             <span className="absolute -bottom-5 right-0 h-5 w-5 bg-[radial-gradient(circle_at_0_100%,transparent_20px,#F7EFE6_20.5px)] dark:bg-[radial-gradient(circle_at_0_100%,transparent_20px,#17100D_20.5px)]" />
           </span>
@@ -134,7 +139,7 @@ const AdminSidebar = () => {
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`group ml-4 flex h-full items-center gap-3 rounded-l-full pl-3 pr-4 transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#8FB3FF] ${
+                  className={`group ml-4 flex h-full items-center gap-3 rounded-l-full pr-4 pl-3 transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#8FB3FF] ${
                     active
                       ? "text-[#7A3E26] dark:text-[#F7EFE6]"
                       : "text-white/85 hover:text-white"
@@ -166,7 +171,7 @@ const AdminSidebar = () => {
         </ul>
       </nav>
 
-      <div className="mt-auto px-4 pb-6 pt-10">
+      <div className="mt-auto px-4 pt-10 pb-6">
         {user && (
           <div className="flex items-center gap-3 border-t border-dashed border-white/25 pt-4">
             {user.image ? (
@@ -222,12 +227,10 @@ const AdminSidebar = () => {
     <>
       <style>{animations}</style>
 
-      {/* Desktop sidebar */}
-      <aside className="ad-open sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-y-auto overflow-x-hidden bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
+      <aside className="ad-open sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
         {sidebarContent}
       </aside>
 
-      {/* Mobile top bar */}
       <div className="sticky top-0 z-40 bg-[#7A3E26] lg:hidden dark:bg-[#7A3E26]">
         <div className="flex items-center justify-between px-4 py-3">
           <Link
@@ -247,7 +250,6 @@ const AdminSidebar = () => {
         </div>
       </div>
 
-      {/* Mobile drawer */}
       <div
         className={`fixed inset-0 z-50 lg:hidden ${
           menuOpen ? "" : "pointer-events-none"
@@ -263,7 +265,7 @@ const AdminSidebar = () => {
           }`}
         />
         <aside
-          className={`absolute top-0 left-0 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto overflow-x-hidden bg-[#7A3E26] shadow-2xl transition-transform duration-300 ease-out dark:bg-[#7A3E26] ${
+          className={`absolute top-0 left-0 flex h-full w-72 max-w-[85vw] flex-col overflow-x-hidden overflow-y-auto bg-[#7A3E26] shadow-2xl transition-transform duration-300 ease-out dark:bg-[#7A3E26] ${
             menuOpen ? "ad-open translate-x-0" : "-translate-x-full"
           }`}
         >
