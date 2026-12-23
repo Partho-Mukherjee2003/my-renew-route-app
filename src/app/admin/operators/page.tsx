@@ -165,7 +165,7 @@ const AdminOperatorsPage = () => {
     "w-full rounded-xl border border-[#E7D8C8] bg-white px-4 py-3 text-[15px] text-[#2B211C] outline-none transition-colors duration-200 placeholder:text-[#6B5D54]/60 focus:border-[#0C45B0] dark:border-[#4A3328] dark:bg-[#201511] dark:text-[#F7EFE6] dark:focus:border-[#8FB3FF]";
 
   return (
-    <div className="animate-[fadeUp_0.6s_ease_both]">
+    <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold tracking-wide text-[#0C45B0] uppercase dark:text-[#8FB3FF]">
@@ -304,166 +304,178 @@ const AdminOperatorsPage = () => {
       {/* Add / Edit modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#2B211C]/60 sm:items-center sm:p-6"
+          className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
           onClick={() => setFormOpen(false)}
           role="dialog"
           aria-modal="true"
         >
-          <form
-            onSubmit={handleSubmit}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] w-full max-w-lg animate-[fadeUp_0.35s_ease_both] overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl sm:p-8 dark:bg-[#2B1B14]"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
-                {editing ? "Edit Operator" : "Add Operator"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                aria-label="Close form"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F7EFE6] text-[#2B211C] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#201511] dark:text-[#F7EFE6]"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
+          <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
+            <form
+              onSubmit={handleSubmit}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-6 sm:p-8 dark:bg-[#2B1B14]"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                  {editing ? "Edit Operator" : "Add Operator"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setFormOpen(false)}
+                  aria-label="Close form"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F7EFE6] text-[#2B211C] transition-colors duration-200 hover:bg-[#DFBFA0] dark:bg-[#201511] dark:text-[#F7EFE6]"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
 
-            {formError && (
-              <p
-                role="alert"
-                className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
-              >
-                {formError}
-              </p>
-            )}
+              {formError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+                >
+                  {formError}
+                </p>
+              )}
 
-            <div className="mt-6 space-y-4">
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
-                  Full name
-                </label>
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Operator name"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
-                  Email
-                </label>
-                <input
-                  required
-                  type="email"
-                  disabled={!!editing}
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="operator@example.com"
-                  className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
-                  Phone
-                </label>
-                <input
-                  required
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="01XXXXXXXXX"
-                  className={inputClass}
-                />
-              </div>
-              {!editing && (
+              <div className="mt-6 space-y-4">
                 <div>
                   <label className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
-                    Temporary password
+                    Full name
                   </label>
-                  <div className="relative">
-                    <input
-                      required
-                      type={showPassword ? "text" : "password"}
-                      minLength={8}
-                      value={form.password}
-                      onChange={(e) =>
-                        setForm({ ...form, password: e.target.value })
-                      }
-                      placeholder="Minimum 8 characters"
-                      className={`${inputClass} pr-12`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label="Toggle password visibility"
-                      className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#6B5D54] transition-colors duration-200 hover:bg-[#F7EFE6] dark:text-[#CBB8A6] dark:hover:bg-[#201511]"
-                    >
-                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  </div>
+                  <input
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Operator name"
+                    className={inputClass}
+                  />
                 </div>
-              )}
-            </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                    Email
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    disabled={!!editing}
+                    value={form.email}
+                    onChange={(e) =>
+                      setForm({ ...form, email: e.target.value })
+                    }
+                    placeholder="operator@example.com"
+                    className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                    Phone
+                  </label>
+                  <input
+                    required
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) =>
+                      setForm({ ...form, phone: e.target.value })
+                    }
+                    placeholder="01XXXXXXXXX"
+                    className={inputClass}
+                  />
+                </div>
+                {!editing && (
+                  <div>
+                    <label className="mb-1.5 block text-sm font-semibold text-[#2B211C] dark:text-[#F7EFE6]">
+                      Temporary password
+                    </label>
+                    <div className="relative">
+                      <input
+                        required
+                        type={showPassword ? "text" : "password"}
+                        minLength={8}
+                        value={form.password}
+                        onChange={(e) =>
+                          setForm({ ...form, password: e.target.value })
+                        }
+                        placeholder="Minimum 8 characters"
+                        className={`${inputClass} pr-12`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label="Toggle password visibility"
+                        className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#6B5D54] transition-colors duration-200 hover:bg-[#F7EFE6] dark:text-[#CBB8A6] dark:hover:bg-[#201511]"
+                      >
+                        {showPassword ? (
+                          <EyeOff size={17} />
+                        ) : (
+                          <Eye size={17} />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="mt-7 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A3E26] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving && <Loader2 size={17} className="animate-spin" />}
-              {saving
-                ? "Saving..."
-                : editing
-                  ? "Save Changes"
-                  : "Create Operator"}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={saving}
+                className="mt-7 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A3E26] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#0C45B0] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving && <Loader2 size={17} className="animate-spin" />}
+                {saving
+                  ? "Saving..."
+                  : editing
+                    ? "Save Changes"
+                    : "Create Operator"}
+              </button>
+            </form>
+          </div>
         </div>
       )}
 
       {/* Delete confirm modal */}
       {deleting && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2B211C]/60 p-4"
+          className="fixed inset-0 z-[60] overflow-y-auto bg-[#2B211C]/60"
           onClick={() => setDeleting(null)}
           role="dialog"
           aria-modal="true"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-7 text-center dark:bg-[#2B1B14]"
-          >
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FEE2E2] text-[#991B1B]">
-              <Trash2 size={24} aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
-              Delete {deleting.name}?
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
-              This cannot be undone. If this operator has collection records,
-              deactivate them instead.
-            </p>
-            <div className="mt-6 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setDeleting(null)}
-                className="flex-1 cursor-pointer rounded-lg border border-[#E7D8C8] px-4 py-3 text-[15px] font-semibold text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:text-[#F7EFE6] dark:hover:bg-[#201511]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={deleteLoading}
-                className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#991B1B] px-4 py-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#7F1D1D] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {deleteLoading && (
-                  <Loader2 size={16} className="animate-spin" />
-                )}
-                Delete
-              </button>
+          <div className="flex min-h-full items-center justify-center p-4">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm animate-[fadeUp_0.35s_ease_both] rounded-3xl bg-white p-7 text-center dark:bg-[#2B1B14]"
+            >
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FEE2E2] text-[#991B1B]">
+                <Trash2 size={24} aria-hidden="true" />
+              </span>
+              <h2 className="mt-4 text-lg font-extrabold text-[#2B211C] dark:text-[#F7EFE6]">
+                Delete {deleting.name}?
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-[#6B5D54] dark:text-[#CBB8A6]">
+                This cannot be undone. If this operator has collection records,
+                deactivate them instead.
+              </p>
+              <div className="mt-6 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDeleting(null)}
+                  className="flex-1 cursor-pointer rounded-lg border border-[#E7D8C8] px-4 py-3 text-[15px] font-semibold text-[#2B211C] transition-colors duration-200 hover:bg-[#F7EFE6] dark:border-[#4A3328] dark:text-[#F7EFE6] dark:hover:bg-[#201511]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleteLoading}
+                  className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#991B1B] px-4 py-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#7F1D1D] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {deleteLoading && (
+                    <Loader2 size={16} className="animate-spin" />
+                  )}
+                  Delete
+                </button>
+              </div>
             </div>
           </div>
         </div>
