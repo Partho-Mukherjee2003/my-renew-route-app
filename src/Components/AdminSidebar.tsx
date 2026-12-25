@@ -15,6 +15,7 @@ import {
   MapPin,
   Menu,
   Recycle,
+  ShieldCheck,
   UserCog,
   X,
 } from "lucide-react";
@@ -66,6 +67,66 @@ const links = [
   },
 ];
 
+const Logo = () => {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:-rotate-6 motion-reduce:transition-none"
+      role="img"
+      aria-label="RenewRoute logo"
+    >
+      <rect x="2" y="2" width="44" height="44" rx="14" fill="#7A3E26" />
+      <path
+        className="ad-route"
+        d="M11 35 C17 35 17 25 24 25 C30 25 31 18 36 15"
+        fill="none"
+        stroke="#DFBFA0"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeDasharray="0.1 6"
+      />
+      <circle
+        cx="11"
+        cy="35"
+        r="3.5"
+        fill="#F7EFE6"
+        stroke="#0C45B0"
+        strokeWidth="2"
+      />
+      <path
+        d="M13 15 C16 10 21 9 25 9 C25 14 22 18 17 18 C15 18 13 17 13 15 Z"
+        fill="#DFBFA0"
+      />
+      <path
+        d="M13 15 C16 13 20 11 24 10"
+        fill="none"
+        stroke="#7A3E26"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M37 6 C41 6 44 9 44 13 C44 18 37 23 37 23 C37 23 30 18 30 13 C30 9 33 6 37 6 Z"
+        fill="#0C45B0"
+        stroke="#F7EFE6"
+        strokeWidth="1.6"
+      />
+      <circle cx="37" cy="13" r="2.6" fill="#F7EFE6" />
+    </svg>
+  );
+};
+
+const animations = `
+.ad-route{animation:ad-route 1.6s linear infinite}
+@keyframes ad-route{to{stroke-dashoffset:-24}}
+.ad-open .ad-item{animation:ad-in .45s ease-out backwards}
+@keyframes ad-in{from{opacity:0;translate:-16px 0}}
+.ad-badge{animation:ad-stamp .5s .2s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes ad-stamp{from{opacity:0;scale:1.35;rotate:-6deg}}
+.ad-shine{animation:ad-shine 5s ease-in-out 1s infinite}
+@keyframes ad-shine{0%{translate:-120% 0}35%,100%{translate:520% 0}}
+@media (prefers-reduced-motion:reduce){.ad-route,.ad-open .ad-item,.ad-badge{animation:none}.ad-shine{display:none}}
+`;
+
 const AdminSidebar = () => {
   const pathname = usePathname();
   const router = useRouter();
@@ -102,22 +163,46 @@ const AdminSidebar = () => {
 
   const activeIndex = links.findIndex((link) => isActive(link.href));
 
+  const brand = (
+    <Link
+      href="/"
+      onClick={() => setMenuOpen(false)}
+      className="group flex items-center gap-3"
+    >
+      {/* light tile so the terracotta logo stands out */}
+      <span className="rounded-2xl bg-[#F7EFE6] p-1">
+        <Logo />
+      </span>
+      <span className="text-xl font-extrabold tracking-tight text-white">
+        Renew<span className="text-[#DFBFA0]">Route</span>
+      </span>
+    </Link>
+  );
+
   const sidebarContent = (mobile = false) => (
     <>
-      <Link
-        href="/"
-        onClick={() => setMenuOpen(false)}
-        className="block px-6 pt-6"
-      >
-        <span className="block text-2xl font-extrabold tracking-tight text-white">
-          Renew<span className="text-[#DFBFA0]">Route</span>
-        </span>
-        <span className="mt-1 inline-block -rotate-2 rounded border-2 border-[#DFBFA0] px-2 text-xs font-bold text-[#DFBFA0]">
-          Admin desk
-        </span>
-      </Link>
+      <div className="px-5 pt-6">{brand}</div>
 
-      <nav aria-label="Admin" className="relative mt-10">
+      {/* Admin badge */}
+      <div className="ad-badge relative mx-5 mt-5 flex items-center gap-3 overflow-hidden rounded-xl border-2 border-[#0C45B0] bg-[#F7EFE6] px-3 py-2.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0C45B0] text-white">
+          <ShieldCheck size={20} aria-hidden="true" />
+        </span>
+        <span className="leading-tight">
+          <span className="block text-base font-extrabold tracking-wider text-[#0C45B0]">
+            ADMIN
+          </span>
+          <span className="block text-xs font-semibold text-[#7A3E26]">
+            Control desk
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="ad-shine absolute inset-y-0 left-0 w-1/5 -skew-x-12 bg-white/70"
+        />
+      </div>
+
+      <nav aria-label="Admin" className="relative mt-7">
         {!mobile && activeIndex >= 0 && (
           <span
             aria-hidden="true"
@@ -133,7 +218,11 @@ const AdminSidebar = () => {
           {links.map((link, i) => {
             const active = i === activeIndex;
             return (
-              <li key={link.href} className="h-[60px]">
+              <li
+                key={link.href}
+                className="ad-item h-[60px]"
+                style={{ animationDelay: `${i * 60}ms` }}
+              >
                 <Link
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
@@ -174,7 +263,7 @@ const AdminSidebar = () => {
         </ul>
       </nav>
 
-      <div className="mt-auto px-4 pt-10 pb-6">
+      <div className="mt-auto px-4 pt-8 pb-6">
         {user && (
           <div className="flex items-center gap-3 border-t border-dashed border-white/25 pt-4">
             {user.image ? (
@@ -228,18 +317,20 @@ const AdminSidebar = () => {
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
+      <style>{animations}</style>
+
+      <aside className="ad-open sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
         {sidebarContent()}
       </aside>
 
       <div className="sticky top-0 z-40 bg-[#7A3E26] lg:hidden dark:bg-[#7A3E26]">
         <div className="flex items-center justify-between px-4 py-3">
-          <Link
-            href="/"
-            className="cursor-pointer text-lg font-bold text-white"
-          >
-            Renew<span className="text-[#DFBFA0]">Route</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            {brand}
+            <span className="rounded-md bg-[#F7EFE6] px-2 py-0.5 text-xs font-extrabold text-[#0C45B0]">
+              ADMIN
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -267,7 +358,7 @@ const AdminSidebar = () => {
         />
         <aside
           className={`absolute top-0 left-0 flex h-full w-72 max-w-[85vw] flex-col overflow-x-hidden overflow-y-auto bg-[#7A3E26] shadow-2xl transition-transform duration-300 ease-out dark:bg-[#7A3E26] ${
-            menuOpen ? "translate-x-0" : "-translate-x-full"
+            menuOpen ? "ad-open translate-x-0" : "-translate-x-full"
           }`}
         >
           <button
