@@ -77,7 +77,7 @@ const Logo = () => {
     >
       <rect x="2" y="2" width="44" height="44" rx="14" fill="#7A3E26" />
       <path
-        className="ad-route"
+        className="rrm-route"
         d="M11 35 C17 35 17 25 24 25 C30 25 31 18 36 15"
         fill="none"
         stroke="#DFBFA0"
@@ -116,15 +116,13 @@ const Logo = () => {
 };
 
 const animations = `
-.ad-route{animation:ad-route 1.6s linear infinite}
-@keyframes ad-route{to{stroke-dashoffset:-24}}
-.ad-open .ad-item{animation:ad-in .45s ease-out backwards}
-@keyframes ad-in{from{opacity:0;translate:-16px 0}}
-.ad-badge{animation:ad-stamp .5s .2s cubic-bezier(.3,1.6,.5,1) backwards}
-@keyframes ad-stamp{from{opacity:0;scale:1.35;rotate:-6deg}}
-.ad-shine{animation:ad-shine 5s ease-in-out 1s infinite}
-@keyframes ad-shine{0%{translate:-120% 0}35%,100%{translate:520% 0}}
-@media (prefers-reduced-motion:reduce){.ad-route,.ad-open .ad-item,.ad-badge{animation:none}.ad-shine{display:none}}
+.rrm-route{animation:rrm-route 1.6s linear infinite}
+@keyframes rrm-route{to{stroke-dashoffset:-24}}
+.rrm-open .rrm-item{animation:rrm-in .45s ease-out backwards}
+@keyframes rrm-in{from{opacity:0;translate:-16px 0}}
+.rrm-badge{animation:rrm-stamp .5s .2s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes rrm-stamp{from{opacity:0;scale:1.35;rotate:-6deg}}
+@media (prefers-reduced-motion:reduce){.rrm-route,.rrm-open .rrm-item,.rrm-badge{animation:none}}
 `;
 
 const AdminSidebar = () => {
@@ -184,7 +182,7 @@ const AdminSidebar = () => {
       <div className="px-5 pt-6">{brand}</div>
 
       {/* Admin badge */}
-      <div className="ad-badge relative mx-5 mt-5 flex items-center gap-3 overflow-hidden rounded-xl border-2 border-[#0C45B0] bg-[#F7EFE6] px-3 py-2.5">
+      <div className="rrm-badge relative mx-5 mt-5 flex items-center gap-3 overflow-hidden rounded-xl border-2 border-[#0C45B0] bg-[#F7EFE6] px-3 py-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0C45B0] text-white">
           <ShieldCheck size={20} aria-hidden="true" />
         </span>
@@ -196,10 +194,6 @@ const AdminSidebar = () => {
             Control desk
           </span>
         </span>
-        <span
-          aria-hidden="true"
-          className="ad-shine absolute inset-y-0 left-0 w-1/5 -skew-x-12 bg-white/70"
-        />
       </div>
 
       <nav aria-label="Admin" className="relative mt-7">
@@ -220,7 +214,7 @@ const AdminSidebar = () => {
             return (
               <li
                 key={link.href}
-                className="ad-item h-[60px]"
+                className="rrm-item h-[60px]"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
                 <Link
@@ -251,7 +245,7 @@ const AdminSidebar = () => {
                       {link.name}
                     </span>
                     <span
-                      className={`block text-xs ${active ? "text-[#6B5D54] dark:text-[#CBB8A6]" : "text-white/60"}`}
+                      className={`block text-xs ${active ? "text-[#6B5D54] dark:text-[#CBB8A6]" : "text-[#F7EFE6]"}`}
                     >
                       {link.note}
                     </span>
@@ -319,7 +313,7 @@ const AdminSidebar = () => {
     <>
       <style>{animations}</style>
 
-      <aside className="ad-open sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
+      <aside className="rrm-open sticky top-0 hidden h-screen w-72 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto bg-[#7A3E26] lg:flex dark:bg-[#7A3E26]">
         {sidebarContent()}
       </aside>
 
@@ -358,7 +352,7 @@ const AdminSidebar = () => {
         />
         <aside
           className={`absolute top-0 left-0 flex h-full w-72 max-w-[85vw] flex-col overflow-x-hidden overflow-y-auto bg-[#7A3E26] shadow-2xl transition-transform duration-300 ease-out dark:bg-[#7A3E26] ${
-            menuOpen ? "ad-open translate-x-0" : "-translate-x-full"
+            menuOpen ? "rrm-open translate-x-0" : "-translate-x-full"
           }`}
         >
           <button
