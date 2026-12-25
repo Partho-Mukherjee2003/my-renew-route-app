@@ -179,10 +179,10 @@ const AdminSidebar = () => {
 
   const sidebarContent = (mobile = false) => (
     <>
-      <div className="px-5 pt-6">{brand}</div>
+      <div className="shrink-0 px-5 pt-6">{brand}</div>
 
       {/* Admin badge */}
-      <div className="rrm-badge relative mx-5 mt-5 flex items-center gap-3 overflow-hidden rounded-xl border-2 border-[#0C45B0] bg-[#F7EFE6] px-3 py-2.5">
+      <div className="rrm-badge relative mx-5 mt-5 flex shrink-0 items-center gap-3 overflow-hidden rounded-xl border-2 border-[#0C45B0] bg-[#F7EFE6] px-3 py-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0C45B0] text-white">
           <ShieldCheck size={20} aria-hidden="true" />
         </span>
@@ -196,7 +196,7 @@ const AdminSidebar = () => {
         </span>
       </div>
 
-      <nav aria-label="Admin" className="relative mt-7">
+      <nav aria-label="Admin" className="relative mt-7 shrink-0">
         {!mobile && activeIndex >= 0 && (
           <span
             aria-hidden="true"
@@ -257,7 +257,7 @@ const AdminSidebar = () => {
         </ul>
       </nav>
 
-      <div className="mt-auto px-4 pt-8 pb-6">
+      <div className="mt-auto shrink-0 px-4 pt-8 pb-6">
         {user && (
           <div className="flex items-center gap-3 border-t border-dashed border-white/25 pt-4">
             {user.image ? (
