@@ -11,7 +11,6 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
-  Plus,
   Menu,
   Truck,
   Leaf,
@@ -124,7 +123,6 @@ const DashboardSidebar = () => {
     href === "/dashboard" ? pathname === href : pathname.startsWith(href);
 
   const activeIndex = links.findIndex((link) => isActive(link.href));
-  const firstName = user?.name?.trim().split(" ")[0];
 
   const brand = (
     <Link
@@ -160,38 +158,6 @@ const DashboardSidebar = () => {
           </span>
         </span>
       </div>
-
-      {user && (
-        <div className="relative mx-4 mt-6 -rotate-1 rounded-lg bg-[#F7EFE6] px-4 pb-3.5 pt-4 transition-transform duration-300 hover:rotate-0 motion-reduce:transition-none dark:bg-[#2B1B14]">
-          <span
-            aria-hidden="true"
-            className="absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-2 bg-[#DFBFA0]/90"
-          />
-          <div className="flex items-center gap-3">
-            {user.image ? (
-              <Image
-                src={user.image}
-                alt=""
-                width={44}
-                height={44}
-                className="h-11 w-11 shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0C45B0] text-sm font-bold text-white">
-                {user.name?.trim()[0]?.toUpperCase() || "U"}
-              </span>
-            )}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#2B211C] dark:text-[#F7EFE6]">
-                Hello, {firstName}
-              </p>
-              <p className="truncate text-xs text-[#6B5D54] dark:text-[#CBB8A6]">
-                {user.email}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       <nav aria-label="Dashboard" className="relative mt-7 px-3">
         <span
@@ -245,43 +211,51 @@ const DashboardSidebar = () => {
       </nav>
 
       <div className="mt-auto px-4 pb-6 pt-8">
-        <Link
-          href="/dashboard/request-pickup"
-          onClick={() => setMenuOpen(false)}
-          className="group flex items-center justify-between gap-3 rounded-lg border border-dashed border-[#DFBFA0] px-4 py-3 text-white transition-colors hover:bg-white/10"
-        >
-          <span>
-            <span className="block text-sm font-bold">Waste piling up?</span>
-            <span className="block text-xs text-[#F0D9BE]">Book a pickup</span>
-          </span>
-          <Plus
-            size={20}
-            aria-hidden="true"
-            className="transition-transform duration-300 group-hover:rotate-90"
-          />
-        </Link>
+        {user && (
+          <div className="flex items-center gap-3 border-t border-dashed border-white/25 pt-4">
+            {user.image ? (
+              <Image
+                src={user.image}
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#DFBFA0] text-sm font-bold text-[#7A3E26]">
+                {user.name?.trim()[0]?.toUpperCase() || "U"}
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-white">
+                {user.name}
+              </p>
+              <p className="truncate text-xs text-white/70">{user.email}</p>
+            </div>
+          </div>
+        )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-4 text-sm font-medium">
+        <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-semibold">
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 rounded-lg px-2 py-2 text-white/85 transition-colors hover:text-white"
+            className="flex items-center justify-center gap-2 rounded-lg bg-white/10 py-2.5 text-white transition-colors hover:bg-white/20"
           >
-            <House size={17} aria-hidden="true" />
+            <House size={16} aria-hidden="true" />
             Home
           </Link>
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-[#FECACA] transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#FCA5A5]/50 py-2.5 text-[#FCA5A5] transition-colors hover:bg-[#FCA5A5]/10 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loggingOut ? (
-              <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
             ) : (
-              <LogOut size={17} aria-hidden="true" />
+              <LogOut size={16} aria-hidden="true" />
             )}
-            {loggingOut ? "Logging out..." : "Logout"}
+            {loggingOut ? "Wait..." : "Logout"}
           </button>
         </div>
       </div>
