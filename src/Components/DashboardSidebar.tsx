@@ -14,6 +14,7 @@ import {
   Plus,
   Menu,
   Truck,
+  Leaf,
   UserRound,
   X,
 } from "lucide-react";
@@ -28,12 +29,64 @@ const links = [
   { name: "Profile", href: "/dashboard/profile", icon: UserRound },
 ];
 
+const Logo = () => {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:-rotate-6 motion-reduce:transition-none"
+      role="img"
+      aria-label="RenewRoute logo"
+    >
+      <rect x="2" y="2" width="44" height="44" rx="14" fill="#7A3E26" />
+      <path
+        className="ds-route"
+        d="M11 35 C17 35 17 25 24 25 C30 25 31 18 36 15"
+        fill="none"
+        stroke="#DFBFA0"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeDasharray="0.1 6"
+      />
+      <circle
+        cx="11"
+        cy="35"
+        r="3.5"
+        fill="#F7EFE6"
+        stroke="#0C45B0"
+        strokeWidth="2"
+      />
+      <path
+        d="M13 15 C16 10 21 9 25 9 C25 14 22 18 17 18 C15 18 13 17 13 15 Z"
+        fill="#DFBFA0"
+      />
+      <path
+        d="M13 15 C16 13 20 11 24 10"
+        fill="none"
+        stroke="#7A3E26"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M37 6 C41 6 44 9 44 13 C44 18 37 23 37 23 C37 23 30 18 30 13 C30 9 33 6 37 6 Z"
+        fill="#0C45B0"
+        stroke="#F7EFE6"
+        strokeWidth="1.6"
+      />
+      <circle cx="37" cy="13" r="2.6" fill="#F7EFE6" />
+    </svg>
+  );
+};
+
 const animations = `
+.ds-route{animation:ds-route 1.6s linear infinite}
+@keyframes ds-route{to{stroke-dashoffset:-24}}
+.ds-stamp{animation:ds-stamp .5s .2s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes ds-stamp{from{opacity:0;scale:1.3;rotate:-6deg}}
 .ds-open .ds-item{animation:ds-in .4s ease-out both}
 @keyframes ds-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 .ds-bob{animation:ds-bob .9s ease-in-out infinite alternate}
 @keyframes ds-bob{to{translate:0 -2px}}
-@media (prefers-reduced-motion:reduce){.ds-open .ds-item,.ds-bob{animation:none}}
+@media (prefers-reduced-motion:reduce){.ds-open .ds-item,.ds-bob,.ds-route,.ds-stamp{animation:none}}
 `;
 
 const DashboardSidebar = () => {
@@ -73,18 +126,43 @@ const DashboardSidebar = () => {
   const activeIndex = links.findIndex((link) => isActive(link.href));
   const firstName = user?.name?.trim().split(" ")[0];
 
+  const brand = (
+    <Link
+      href="/"
+      onClick={() => setMenuOpen(false)}
+      className="group flex items-center gap-3"
+    >
+      {/* light tile so the terracotta logo stands out */}
+      <span className="rounded-2xl bg-[#F7EFE6] p-1">
+        <Logo />
+      </span>
+      <span className="text-xl font-extrabold tracking-tight text-white">
+        Renew<span className="text-[#DFBFA0]">Route</span>
+      </span>
+    </Link>
+  );
+
   const sidebarContent = (
     <>
-      <Link
-        href="/"
-        onClick={() => setMenuOpen(false)}
-        className="block px-6 pt-6 text-2xl font-extrabold tracking-tight text-white"
-      >
-        Renew<span className="text-[#DFBFA0]">Route</span>
-      </Link>
+      <div className="px-5 pt-6">{brand}</div>
+
+      {/* Customer badge */}
+      <div className="ds-stamp mx-4 mt-5 flex items-center gap-3 rounded-xl border-2 border-[#0C45B0] bg-[#F7EFE6] px-3 py-2.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0C45B0] text-white">
+          <Leaf size={19} aria-hidden="true" />
+        </span>
+        <span className="leading-tight">
+          <span className="block text-base font-extrabold tracking-wider text-[#0C45B0]">
+            CUSTOMER
+          </span>
+          <span className="block text-xs font-semibold text-[#7A3E26]">
+            My pickup desk
+          </span>
+        </span>
+      </div>
 
       {user && (
-        <div className="relative mx-4 mt-7 -rotate-1 rounded-lg bg-[#F7EFE6] px-4 pb-3.5 pt-4 transition-transform duration-300 hover:rotate-0 motion-reduce:transition-none dark:bg-[#2B1B14]">
+        <div className="relative mx-4 mt-6 -rotate-1 rounded-lg bg-[#F7EFE6] px-4 pb-3.5 pt-4 transition-transform duration-300 hover:rotate-0 motion-reduce:transition-none dark:bg-[#2B1B14]">
           <span
             aria-hidden="true"
             className="absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-2 bg-[#DFBFA0]/90"
@@ -220,12 +298,12 @@ const DashboardSidebar = () => {
 
       <div className="sticky top-0 z-40 bg-[#7A3E26] lg:hidden dark:bg-[#201511]">
         <div className="flex items-center justify-between px-4 py-3">
-          <Link
-            href="/"
-            className="cursor-pointer text-lg font-bold text-white"
-          >
-            Renew<span className="text-[#DFBFA0]">Route</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            {brand}
+            <span className="rounded-md bg-[#F7EFE6] px-2 py-0.5 text-[11px] font-extrabold text-[#0C45B0]">
+              CUSTOMER
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -260,7 +338,7 @@ const DashboardSidebar = () => {
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label="Close dashboard menu"
-            className="absolute top-5 right-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-white/10 text-white transition-colors duration-200 hover:bg-white/20"
+            className="absolute top-8 right-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-white/10 text-white transition-colors duration-200 hover:bg-white/20"
           >
             <X size={19} />
           </button>
